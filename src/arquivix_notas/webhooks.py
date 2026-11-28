@@ -19,7 +19,7 @@ class ArquivixWebhooks:
         signature_header: Optional[str],
         secret: str,
     ) -> bool:
-        """Verify an ``X-Corbo-Signature: sha256=<hex>`` header.
+        """Verify an ``X-Arquivix-Signature: sha256=<hex>`` header.
 
         Pass the raw request bytes — re-serialized JSON will not match the
         HMAC. Comparison is constant-time via :func:`hmac.compare_digest`.
