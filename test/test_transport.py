@@ -17,7 +17,7 @@ def make_transport() -> Transport:
 
 def test_base_url_includes_prefix() -> None:
     t = make_transport()
-    assert t.base_url == "https://api.notas.arquivix.com/v1"
+    assert t.base_url == "https://api-notas.arquivix.com/v1"
     t2 = Transport(api_key=API_KEY, base_url="https://x.example.com/", prefix="/custom/")
     assert t2.base_url == "https://x.example.com/custom"
 

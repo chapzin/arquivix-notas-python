@@ -311,7 +311,7 @@ Changing plans, checkout and the billing portal exist only in the dashboard, so 
 | Option | Env fallback | Default |
 | --- | --- | --- |
 | `api_key` | `ARQUIVIX_API_KEY` | required |
-| `base_url` | `ARQUIVIX_BASE_URL` | `https://api.notas.arquivix.com` |
+| `base_url` | `ARQUIVIX_BASE_URL` | `https://api-notas.arquivix.com` |
 | `prefix` | none | `v1` |
 | `timeout` | none | `30.0` seconds |
 | `allow_insecure_http` | none | `False` (`http://` only for loopback and private hosts) |

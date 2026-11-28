@@ -9,7 +9,7 @@ import pytest
 from arquivix_notas import Arquivix
 
 API_KEY = "arquivix_test_0123456789abcdef0123456789abcdef01234567"
-BASE_URL = "https://api.notas.arquivix.com"
+BASE_URL = "https://api-notas.arquivix.com"
 
 
 @pytest.fixture

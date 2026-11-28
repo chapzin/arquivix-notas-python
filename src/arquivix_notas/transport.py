@@ -28,7 +28,7 @@ from .error import ArquivixApiError, RateLimit, Result
 Unwrap = Literal["data", "none"]
 Query = Mapping[str, Union[str, int, float, bool, None]]
 
-DEFAULT_BASE_URL = "https://api.notas.arquivix.com"
+DEFAULT_BASE_URL = "https://api-notas.arquivix.com"
 DEFAULT_PREFIX = "v1"
 DEFAULT_TIMEOUT = 30.0
 

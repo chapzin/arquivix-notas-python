@@ -18,7 +18,7 @@ def test_missing_api_key_raises() -> None:
 def test_env_api_key_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ARQUIVIX_API_KEY", API_KEY)
     client = Arquivix()
-    assert client.base_url == "https://api.notas.arquivix.com/v1"
+    assert client.base_url == "https://api-notas.arquivix.com/v1"
 
 
 def test_env_base_url_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -30,7 +30,7 @@ def test_env_base_url_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_default_base_url() -> None:
     client = Arquivix(api_key=API_KEY)
-    assert client.base_url == "https://api.notas.arquivix.com/v1"
+    assert client.base_url == "https://api-notas.arquivix.com/v1"
 
 
 def test_prefix_option() -> None:
@@ -40,7 +40,7 @@ def test_prefix_option() -> None:
 
 def test_http_public_host_rejected() -> None:
     with pytest.raises(ValueError, match="http://"):
-        Arquivix(api_key=API_KEY, base_url="http://api.notas.arquivix.com")
+        Arquivix(api_key=API_KEY, base_url="http://api-notas.arquivix.com")
 
 
 def test_http_private_host_allowed() -> None:
@@ -51,8 +51,8 @@ def test_http_private_host_allowed() -> None:
 
 
 def test_http_public_host_allowed_with_flag() -> None:
-    client = Arquivix(api_key=API_KEY, base_url="http://api.notas.arquivix.com", allow_insecure_http=True)
-    assert client.base_url == "http://api.notas.arquivix.com/v1"
+    client = Arquivix(api_key=API_KEY, base_url="http://api-notas.arquivix.com", allow_insecure_http=True)
+    assert client.base_url == "http://api-notas.arquivix.com/v1"
 
 
 def test_invalid_base_url() -> None:
