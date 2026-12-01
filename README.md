@@ -271,6 +271,30 @@ async def webhook_handler(request) -> None:
 
 Webhook events you can subscribe to are exported as `arquivix_notas.WEBHOOK_EVENTS`. The `webhook.test` event is only sent by `arquivix.webhooks.test()`.
 
+## AI agents (MCP)
+
+Prefer to ask in plain language? The same API is available to AI agents through the Arquivix Notas MCP server, tested with **Claude Code** and **Cursor**. The agent connects with OAuth in the browser (an API key does not work there) and you pick the test or live environment when you approve.
+
+```sh
+claude mcp add --transport http arquivix https://api-notas.arquivix.com/mcp
+```
+
+Cursor (`.cursor/mcp.json`):
+
+```json
+{ "mcpServers": { "arquivix": { "url": "https://api-notas.arquivix.com/mcp" } } }
+```
+
+Then ask, in Portuguese or English:
+
+```text
+Calcula os impostos de uma NFS-e de R$ 350 para a Mariana Souza, serviço de manicure, e me mostra antes de emitir.
+```
+
+Batches, spreadsheet imports, cancellations and the accountant package show a preview and wait for your yes (`confirm: true`) before doing anything. Prompt recipes: <https://notas.arquivix.com/en/docs/mcp>.
+
+Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a nota em português. Receitas prontas em <https://notas.arquivix.com/pt/docs/mcp>.
+
 ## Resources
 
 Every contract operation (`operationId`) has a method; `test/test_contract_coverage.py` keeps the mapping.
