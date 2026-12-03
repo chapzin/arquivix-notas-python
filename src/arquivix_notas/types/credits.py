@@ -7,7 +7,7 @@ from typing import Literal, TypedDict
 from . import models
 
 CreditBalance = models.CreditBalance
-#: ``slug`` is an open string: ``free``, ``self-hosted``, ``solo``, ``equipe``, ``empresa``, ``escala``.
+#: ``slug`` is an open string: ``free``, ``solo``, ``equipe``, ``empresa``, ``escala``.
 CreditPlan = models.Plan
 CreditTransaction = models.CreditTransaction
 CreditPurchasePreview = models.PurchasePreview

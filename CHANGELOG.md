@@ -32,7 +32,7 @@ Follows the public API contract 0.3.0 ([openapi.json](https://notas.arquivix.com
 
 ### Breaking
 
-- Plan slugs changed: `developer`, `growth`, `scale` and `volume` are gone; the slugs are `free`, `solo`, `equipe`, `empresa`, `escala` (and `self-hosted`). `CreditPlan.slug` is an open string now.
+- Plan slugs changed: `developer`, `growth`, `scale` and `volume` are gone; the slugs are `free`, `solo`, `equipe`, `empresa`, `escala`. `CreditPlan.slug` is an open string now.
 - `invoices.create()` with `options.type` `SCHEDULE` (and the new `RECURRING`) returns the **schedule** (snake_case fields), not an invoice. Follow it with `schedules.list_runs()`.
 - `credits.balance()`: `overageUnits` and `overageAmountCents` removed; `planRemaining` and `avulsoBalance` added, and `balance` includes the loose notes.
 - `billing.plan()`: `usage.overage_units` and `usage.overage_amount_cents` removed; `usage.avulso_balance`, `subscription.stripe_portal_available`, `stripe_subscription` and `pix_subscription` added; the 404 of a workspace without a plan has `code == "NO_PLAN_ASSIGNED"`.
