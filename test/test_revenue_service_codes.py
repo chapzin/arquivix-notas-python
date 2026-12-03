@@ -15,6 +15,7 @@ SUMMARY = {
     "year": 2026,
     "regime": "MEI",
     "origem": "todas",
+    "limite_base": "producao",
     "faturado_ano": 64800,
     "faturado_por_origem": {"arquivix": 64800, "externa": 0},
     "por_mes": [5400] * 12,
@@ -42,6 +43,7 @@ async def test_revenue_summary_sends_year(arquivix: Arquivix) -> None:
     assert data["faixa"] == "atencao"
     assert len(data["por_mes"]) == 12
     assert data["top_servicos"][0]["codigo"] == "010101"
+    assert data["limite_base"] == "producao"
 
 
 @respx.mock
@@ -124,3 +126,26 @@ async def test_service_codes_suggest_preview(arquivix: Arquivix) -> None:
     assert params["q"] == "criação de sites"
     assert params["company_id"] == COMPANY
     assert data["candidatos"][0]["confianca"] == "alta"
+
+
+@respx.mock
+async def test_invoice_explained_error_says_where_to_fix(arquivix: Arquivix) -> None:
+    explained = {
+        "codigo": "E0014",
+        "mensagem_leiga": "Esse número de nota já tinha sido usado no portal do governo.",
+        "campo": "numeracao",
+        "tela": "empresa.numeracao",
+        "onde_corrigir": "Na página da empresa, em Numeração",
+        "acao": "corrigir_campo",
+        "reconhecido": True,
+        "mensagem_original": "[E0014] DPS já informada.",
+    }
+    respx.get(f"{BASE_URL}/v1/invoices/inv_1").mock(
+        return_value=httpx.Response(
+            200, json={"data": {"id": "inv_1", "status": "rejected", "explainedError": explained}}
+        )
+    )
+    data, error = await arquivix.invoices.get("inv_1")
+    assert error is None
+    assert data["explainedError"]["tela"] == "empresa.numeracao"
+    assert data["explainedError"]["onde_corrigir"] == "Na página da empresa, em Numeração"

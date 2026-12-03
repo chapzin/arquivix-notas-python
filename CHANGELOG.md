@@ -12,6 +12,9 @@ Follows the public API contract of `spec/openapi.json` (146 operations; `info.ve
 - `companies.revenue_summary` takes `origem` (`todas`, `arquivix`, `externa`); the answer carries `origem` and `faturado_por_origem`.
 - Push notices of a signed-in person: `devices.register|remove` (`POST /devices`, `DELETE /devices/{id}`) and `notification_preferences.get|update` (`/notification-preferences`). An API key gets `403 ERROR_USER_REQUIRED`.
 
+- `ExplainedError` (in `explainedError` of a rejected note) carries `tela` (the panel screen where the field is fixed: `nota.cliente`, `nota.servico`, `nota.data`, `empresa`, `empresa.numeracao`, `empresa.certificado` or `null`) and `onde_corrigir` (where to fix it, in plain Portuguese); `acao` may be `falar_com_suporte`.
+- `companies.revenue_summary` carries `limite_base` (`producao`): the limit fields count only production notes.
+
 ### Docs
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.

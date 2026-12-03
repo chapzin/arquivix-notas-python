@@ -41,9 +41,9 @@ class AccountantSettingsUpdate(TypedDict):
 class _ApiErrorRequired(TypedDict):
     statusCode: int
     # Stable machine-readable code: branch on it, not on `message`. Codes start with `ERROR_` and
-    # the list can grow, so treat an unknown code as its HTTP status. A few feature codes have no
-    # prefix (`CNPJ_INVALID`, `CHECKOUT_INVALID`, `PACKAGE_TOO_LARGE`, ...); they are described on
-    # the operation.
+    # the list can grow, so treat an unknown code as its HTTP status. Feature codes carry the
+    # prefix too (`ERROR_CNPJ_INVALID`, `ERROR_CHECKOUT_INVALID`, `ERROR_PACKAGE_TOO_LARGE`, ...),
+    # and so does each `details[].code`; they are described on the operation.
     code: str
     message: str
 
@@ -263,8 +263,8 @@ class CancelInvoice(_CancelInvoiceRequired, total=False):
 
 
 class CancelNfe(TypedDict):
-    # Why the NF-e is cancelled: 15 to 255 characters (`JUSTIFICATION_LENGTH`). Printable Latin-1
-    # only.
+    # Why the NF-e is cancelled: 15 to 255 characters (`ERROR_JUSTIFICATION_LENGTH`). Printable
+    # Latin-1 only.
     justification: str
 
 
@@ -419,8 +419,8 @@ class CorrectCte(TypedDict):
 
 
 class CorrectNfe(TypedDict):
-    # The correction to consider: 15 to 1000 characters (`CORRECTION_LENGTH`). It cannot change
-    # values, taxes, the parties or the dates.
+    # The correction to consider: 15 to 1000 characters (`ERROR_CORRECTION_LENGTH`). It cannot
+    # change values, taxes, the parties or the dates.
     correction: str
 
 
@@ -923,7 +923,12 @@ class ExplainedError(TypedDict):
     mensagem_leiga: str
     # The field to fix, such as `tomador.cpf`
     campo: Optional[str]
-    acao: Literal["corrigir_campo", "tentar_depois", "falar_com_contador", "cadastrar_na_prefeitura"]
+    # The panel screen where the field is fixed: the note form (copy the rejected note) or the
+    # company page
+    tela: Optional[Literal["nota.cliente", "nota.servico", "nota.data", "empresa", "empresa.numeracao", "empresa.certificado"]]
+    # Where to fix it, in plain Portuguese
+    onde_corrigir: Optional[str]
+    acao: Literal["corrigir_campo", "tentar_depois", "falar_com_contador", "cadastrar_na_prefeitura", "falar_com_suporte"]
     # False for a code we do not know yet: the text then asks to show the original message to the
     # accountant
     reconhecido: bool
@@ -1884,7 +1889,7 @@ class NfeRequest(_NfeRequestRequired, total=False):
     finNfe: Literal[1, 4]
     # Presence of the buyer: 0 does not apply, 1 in person, 5 in person outside the store. 2, 3, 4
     # and 9 need the intermediary indicator (NT 2020.006), not supported yet: answered with
-    # `NFE_IND_PRES_NOT_SUPPORTED`.
+    # `ERROR_NFE_IND_PRES_NOT_SUPPORTED`.
     indPres: Literal[0, 1, 2, 3, 4, 5, 9]
     # Defaults to the one of the company.
     natOp: str
@@ -1916,7 +1921,7 @@ class NfeInvoiceRequestOptionsRecurrence(_NfeInvoiceRequestOptionsRecurrenceRequ
 
 
 class NfeInvoiceRequestOptions(TypedDict, total=False):
-    """Only to schedule: `type` `SCHEDULE` (once) or `RECURRING` (needs `recurrence.frequency`). Same rules as the NFS-e. A NFC-e cannot be scheduled (`422 INVOICE_OPERATION_NOT_SUPPORTED`)."""
+    """Only to schedule: `type` `SCHEDULE` (once) or `RECURRING` (needs `recurrence.frequency`). Same rules as the NFS-e. A NFC-e cannot be scheduled (`422 ERROR_INVOICE_OPERATION_NOT_SUPPORTED`)."""
 
     recurrence: NfeInvoiceRequestOptionsRecurrence
     type: Literal["SCHEDULE", "RECURRING"]
@@ -1928,7 +1933,7 @@ class NfeInvoiceRequest(_NfeInvoiceRequestRequired, total=False):
     competenceDate: str
     # Only to schedule: `type` `SCHEDULE` (once) or `RECURRING` (needs `recurrence.frequency`).
     # Same rules as the NFS-e. A NFC-e cannot be scheduled (`422
-    # INVOICE_OPERATION_NOT_SUPPORTED`).
+    # ERROR_INVOICE_OPERATION_NOT_SUPPORTED`).
     options: NfeInvoiceRequestOptions
 
 
@@ -2625,6 +2630,12 @@ class RevenueSummary(TypedDict):
     por_mes: List[float]
     # Year total of each origin, whatever `origem` is.
     faturado_por_origem: RevenueSummaryFaturado_por_origem
+    # The limit fields (percentual_usado, projecao_ano, faixa, excesso, excesso_efeito,
+    # aviso_ano_anterior) count only production (`live`) notes. In the test environment they come
+    # from the production company of the same tenant with the same CNPJ, or count 0 when there is
+    # none; faturado_ano, por_mes, faturado_por_origem and the tops stay in the environment of the
+    # request.
+    limite_base: Literal["producao"]
     # Limit of the regime for the year, in reais. MEI: R$ 81.000,00 up to 2026, R$ 110.000,00 in
     # 2027 and R$ 140.000,00 from 2028 (LC 238/2026, conditioned on the annual budget law, art.
     # 3º); in the opening year, the monthly share times the months since the opening month.
@@ -2634,7 +2645,8 @@ class RevenueSummary(TypedDict):
     # The rule used, with the 20% tolerance, in Portuguese.
     limite_regra: str
     # Revenue of both origins / limite_vigente, in percent. The limit fields (percentual_usado,
-    # projecao_ano, faixa, excesso) always add both origins.
+    # projecao_ano, faixa, excesso) always add both origins, and only production notes (see
+    # limite_base).
     percentual_usado: Optional[float]
     # Current year: average of the closed months times the active months of the year (null in the
     # first month). Past years: faturado_ano.
@@ -2966,7 +2978,7 @@ class UpdateCompanyNfeSettings(TypedDict, total=False):
     # State registration (IE) of the company, digits (dots and dashes are accepted). Validated for
     # the state of the company; `ISENTO` is not valid for an issuer. Leave it out to use the IE
     # the SEFAZ has for the CNPJ (when there is exactly one enabled; else 422
-    # `STATE_REGISTRATION_REQUIRED`).
+    # `ERROR_STATE_REGISTRATION_REQUIRED`).
     stateRegistration: str
 
 
