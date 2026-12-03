@@ -75,11 +75,11 @@ async def test_payment_reminder_get_and_set(arquivix: Arquivix) -> None:
 @respx.mock
 async def test_payment_reminder_validation_error(arquivix: Arquivix) -> None:
     respx.put(f"{BASE_URL}/v1/companies/{ID}/payment-reminder").mock(
-        return_value=_error(422, "PAYMENT_REMINDER_DAYS_INVALID")
+        return_value=_error(422, "ERROR_PAYMENT_REMINDER_DAYS_INVALID")
     )
     data, error = await arquivix.companies.set_payment_reminder(ID, {"daysAfterIssue": 40})
     assert data is None
-    assert error is not None and error.code == "PAYMENT_REMINDER_DAYS_INVALID"
+    assert error is not None and error.code == "ERROR_PAYMENT_REMINDER_DAYS_INVALID"
 
 
 @respx.mock
@@ -109,11 +109,11 @@ async def test_devices_register_and_remove(arquivix: Arquivix) -> None:
 @respx.mock
 async def test_notification_preferences_need_a_person(arquivix: Arquivix) -> None:
     respx.get(f"{BASE_URL}/v1/notification-preferences").mock(
-        return_value=_error(403, "USER_REQUIRED")
+        return_value=_error(403, "ERROR_USER_REQUIRED")
     )
     data, error = await arquivix.notification_preferences.get()
     assert data is None
-    assert error is not None and error.code == "USER_REQUIRED"
+    assert error is not None and error.code == "ERROR_USER_REQUIRED"
 
 
 @respx.mock
@@ -166,11 +166,11 @@ async def test_external_invoices_list_and_get(arquivix: Arquivix) -> None:
 @respx.mock
 async def test_cancelling_an_external_note_is_read_only(arquivix: Arquivix) -> None:
     respx.post(f"{BASE_URL}/v1/invoices/{ID}/cancel").mock(
-        return_value=_error(409, "EXTERNAL_INVOICE_READ_ONLY")
+        return_value=_error(409, "ERROR_EXTERNAL_INVOICE_READ_ONLY")
     )
     data, error = await arquivix.invoices.cancel(ID, {"reason": "other"})
     assert data is None
-    assert error is not None and error.code == "EXTERNAL_INVOICE_READ_ONLY"
+    assert error is not None and error.code == "ERROR_EXTERNAL_INVOICE_READ_ONLY"
 
 
 @respx.mock

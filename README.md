@@ -256,12 +256,12 @@ reminder, error = await arquivix.companies.set_payment_reminder(
     company_id, {"enabled": True, "daysAfterIssue": 5, "replyTo": "financeiro@empresa.com.br"}
 )
 # reminder["enabledAt"], reminder["maxReminders"] (2)
-# errors PAYMENT_REMINDER_DAYS_INVALID and PAYMENT_REMINDER_REPLY_TO_INVALID
+# errors ERROR_PAYMENT_REMINDER_DAYS_INVALID and ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID
 ```
 
 ## External invoices (read only)
 
-NFS-e the company issued outside Arquivix Notas, or received as taker, imported read only from the national portal. They never use credits; cancelling or replacing one answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+NFS-e the company issued outside Arquivix Notas, or received as taker, imported read only from the national portal. They never use credits; cancelling or replacing one answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 
 ```python
 page, error = await arquivix.external_invoices.list(company_id=company_id, direction="issued", year=2026)
@@ -272,7 +272,7 @@ overview, error = await arquivix.invoices.overview(period="30d", source="all")
 
 ## Push notices (signed-in person)
 
-`devices` and `notification_preferences` belong to a person signed in to the app: called with an API key the API answers `403 USER_REQUIRED`. Sending stays off until the platform turns it on.
+`devices` and `notification_preferences` belong to a person signed in to the app: called with an API key the API answers `403 ERROR_USER_REQUIRED`. Sending stays off until the platform turns it on.
 
 ```python
 device, error = await arquivix.devices.register({"token": fcm_token, "platform": "android"})

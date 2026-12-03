@@ -1,6 +1,6 @@
 """NFS-e imported read only from the national portal (``/external-invoices``), newest first.
 
-They never use credits; cancelling or replacing one answers ``409 EXTERNAL_INVOICE_READ_ONLY``.
+They never use credits; cancelling or replacing one answers ``409 ERROR_EXTERNAL_INVOICE_READ_ONLY``.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Phones that get push notices, and the push preferences of a person.
 
-They belong to a signed-in person: called with an API key the API answers ``403 USER_REQUIRED``.
+They belong to a signed-in person: called with an API key the API answers ``403 ERROR_USER_REQUIRED``.
 """
 
 from __future__ import annotations

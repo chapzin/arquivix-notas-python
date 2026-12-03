@@ -101,7 +101,7 @@ class Arquivix:
         self.cte = CteResource(t)
         self.customers = Customers(t)
         self.dps_sequence = DpsSequences(t)
-        # Signed-in person only: an API key gets 403 USER_REQUIRED.
+        # Signed-in person only: an API key gets 403 ERROR_USER_REQUIRED.
         self.devices = Devices(t)
         self.email_preferences = EmailPreferences(t)
         self.external_invoices = ExternalInvoices(t)
@@ -114,7 +114,7 @@ class Arquivix:
         self.integrations = Integrations(t)
         self.invoice_package = InvoicePackage(t)
         self.invoices = Invoices(t)
-        # Signed-in person only: an API key gets 403 USER_REQUIRED.
+        # Signed-in person only: an API key gets 403 ERROR_USER_REQUIRED.
         self.notification_preferences = NotificationPreferences(t)
         self.plans = Plans(t)
         self.schedules = Schedules(t)

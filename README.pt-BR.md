@@ -92,12 +92,12 @@ Desligado por padrão. Ligado, o tomador de cada NFS-e emitida depois de `enable
 lembrete, error = await arquivix.companies.set_payment_reminder(
     empresa_id, {"enabled": True, "daysAfterIssue": 5, "replyTo": "financeiro@empresa.com.br"}
 )
-# erros PAYMENT_REMINDER_DAYS_INVALID e PAYMENT_REMINDER_REPLY_TO_INVALID
+# erros ERROR_PAYMENT_REMINDER_DAYS_INVALID e ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID
 ```
 
 ## Notas externas (só leitura)
 
-NFS-e que a empresa emitiu fora do Arquivix Notas, ou recebeu como tomadora, importadas só para leitura do portal nacional. Não gastam crédito; cancelar ou substituir uma delas responde `409 EXTERNAL_INVOICE_READ_ONLY`.
+NFS-e que a empresa emitiu fora do Arquivix Notas, ou recebeu como tomadora, importadas só para leitura do portal nacional. Não gastam crédito; cancelar ou substituir uma delas responde `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 
 ```python
 pagina, error = await arquivix.external_invoices.list(company_id=empresa_id, direction="issued", year=2026)
@@ -106,7 +106,7 @@ visao, error = await arquivix.invoices.overview(period="30d", source="all")
 
 ## Avisos no celular (pessoa logada)
 
-`devices` e `notification_preferences` pertencem a uma pessoa logada no app: com chave de API a resposta é `403 USER_REQUIRED`. O envio fica desligado até a plataforma ligar.
+`devices` e `notification_preferences` pertencem a uma pessoa logada no app: com chave de API a resposta é `403 ERROR_USER_REQUIRED`. O envio fica desligado até a plataforma ligar.
 
 ```python
 aparelho, error = await arquivix.devices.register({"token": token_fcm, "platform": "android"})

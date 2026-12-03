@@ -6,11 +6,11 @@ Follows the public API contract of `spec/openapi.json` (146 operations; `info.ve
 
 ### Added
 
-- Payment reminder to the customer: `companies.get_payment_reminder|set_payment_reminder` (`GET`/`PUT /companies/{id}/payment-reminder`), type `PaymentReminder`. Errors `PAYMENT_REMINDER_DAYS_INVALID` and `PAYMENT_REMINDER_REPLY_TO_INVALID`.
-- External invoices, read only: `external_invoices.list|iterate|get` (`/external-invoices`, filters `company_id`, `direction`, `year`), type `ExternalInvoice`. Cancelling or replacing one answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+- Payment reminder to the customer: `companies.get_payment_reminder|set_payment_reminder` (`GET`/`PUT /companies/{id}/payment-reminder`), type `PaymentReminder`. Errors `ERROR_PAYMENT_REMINDER_DAYS_INVALID` and `ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID`.
+- External invoices, read only: `external_invoices.list|iterate|get` (`/external-invoices`, filters `company_id`, `direction`, `year`), type `ExternalInvoice`. Cancelling or replacing one answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 - `invoices.overview` takes `source` (`arquivix`, `all`, `external`); the answer carries `source` and may list `OverviewExternalItem` lines.
 - `companies.revenue_summary` takes `origem` (`todas`, `arquivix`, `externa`); the answer carries `origem` and `faturado_por_origem`.
-- Push notices of a signed-in person: `devices.register|remove` (`POST /devices`, `DELETE /devices/{id}`) and `notification_preferences.get|update` (`/notification-preferences`). An API key gets `403 USER_REQUIRED`.
+- Push notices of a signed-in person: `devices.register|remove` (`POST /devices`, `DELETE /devices/{id}`) and `notification_preferences.get|update` (`/notification-preferences`). An API key gets `403 ERROR_USER_REQUIRED`.
 
 ### Docs
 
