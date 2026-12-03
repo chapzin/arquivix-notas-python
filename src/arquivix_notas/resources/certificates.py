@@ -41,3 +41,7 @@ class Certificates:
         return await self._t.request(
             "DELETE", f"/companies/{company_id}/certificates/{certificate_id}"
         )
+
+    async def procurador(self, company_id: str) -> Result[Dict[str, Any]]:
+        """Whether NFS-e can be signed by procuração: ``available``, ``taxId``, ``companyProxy``."""
+        return await self._t.request("GET", f"/companies/{company_id}/certificates/procurador")

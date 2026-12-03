@@ -6,7 +6,7 @@ import json
 
 import httpx
 import respx
-from conftest import BASE_URL, collect, arquivix
+from conftest import BASE_URL, arquivix, collect
 
 from arquivix_notas import Arquivix
 
@@ -233,7 +233,9 @@ async def test_send_email_with_idempotency_key(arquivix: Arquivix) -> None:
 
 
 @respx.mock
-async def test_create_batch_posts_the_items_without_an_idempotency_key_header(arquivix: Arquivix) -> None:
+async def test_create_batch_posts_the_items_without_an_idempotency_key_header(
+    arquivix: Arquivix,
+) -> None:
     summary = {
         "total": 2,
         "accepted": 1,

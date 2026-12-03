@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Literal, Optional
 
 from ..error import Result
 from ..transport import Transport, seg
@@ -13,8 +13,12 @@ class ServiceFavorites:
     def __init__(self, transport: Transport) -> None:
         self._t = transport
 
-    async def list(self, company_id: str) -> Result[List[ServiceFavorite]]:
-        return await self._t.request("GET", f"/companies/{seg(company_id)}/service-favorites")
+    async def list(
+        self, company_id: str, *, kind: Optional[Literal["service", "product"]] = None
+    ) -> Result[List[ServiceFavorite]]:
+        return await self._t.request(
+            "GET", f"/companies/{seg(company_id)}/service-favorites", query={"kind": kind}
+        )
 
     async def create(
         self, company_id: str, params: ServiceFavoriteCreateParams

@@ -8,6 +8,7 @@ from .certificates import Certificates
 from .companies import Companies
 from .company_setup import DpsSequences, FiscalProfiles, ServiceTaxProfiles
 from .credits import Credits
+from .cte import CteResource
 from .customers import Cnpj, Customers
 from .fiscal_portal import FiscalPortal
 from .health import Health
@@ -17,6 +18,7 @@ from .invoice_package import InvoicePackage
 from .invoices import Invoices
 from .plans import Plans
 from .schedules import Schedules
+from .service_codes import ServiceCodes
 from .service_favorites import ServiceFavorites
 from .webhooks import Deliveries, Webhooks
 
@@ -27,6 +29,7 @@ __all__ = [
     "Cnpj",
     "Companies",
     "Credits",
+    "CteResource",
     "Customers",
     "Deliveries",
     "DpsSequences",
@@ -41,6 +44,7 @@ __all__ = [
     "Invoices",
     "Plans",
     "Schedules",
+    "ServiceCodes",
     "ServiceFavorites",
     "ServiceTaxProfiles",
     "Webhooks",

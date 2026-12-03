@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import httpx
 import respx
-from conftest import BASE_URL, collect, arquivix
+from conftest import BASE_URL, arquivix, collect
 
 from arquivix_notas import Arquivix
 

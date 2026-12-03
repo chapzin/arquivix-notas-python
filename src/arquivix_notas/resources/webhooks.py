@@ -28,10 +28,23 @@ class Deliveries:
         environment: Optional[Literal["test", "live"]] = None,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        invoice_id: Optional[str] = None,
+        document_id: Optional[str] = None,
+        event_type: Optional[str] = None,
+        status: Optional[Literal["pending", "sent", "delayed", "failed", "manual_retry"]] = None,
     ) -> Result[Dict[str, Any]]:
         return await self._t.list_page(
             "/webhooks/deliveries",
-            self._query(hours=hours, environment=environment, limit=limit, cursor=cursor),
+            self._query(
+                hours=hours,
+                environment=environment,
+                limit=limit,
+                cursor=cursor,
+                invoice_id=invoice_id,
+                document_id=document_id,
+                event_type=event_type,
+                status=status,
+            ),
         )
 
     def iterate(
@@ -41,6 +54,10 @@ class Deliveries:
         environment: Optional[Literal["test", "live"]] = None,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        invoice_id: Optional[str] = None,
+        document_id: Optional[str] = None,
+        event_type: Optional[str] = None,
+        status: Optional[Literal["pending", "sent", "delayed", "failed", "manual_retry"]] = None,
     ) -> AsyncIterator[WebhookDelivery]:
         """Yield every delivery across pages.
 
@@ -48,7 +65,16 @@ class Deliveries:
         """
         return self._t.iterate(
             "/webhooks/deliveries",
-            self._query(hours=hours, environment=environment, limit=limit, cursor=cursor),
+            self._query(
+                hours=hours,
+                environment=environment,
+                limit=limit,
+                cursor=cursor,
+                invoice_id=invoice_id,
+                document_id=document_id,
+                event_type=event_type,
+                status=status,
+            ),
         )
 
     async def stats(
@@ -70,10 +96,18 @@ class Deliveries:
         environment: Optional[Literal["test", "live"]] = None,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        invoice_id: Optional[str] = None,
+        document_id: Optional[str] = None,
+        event_type: Optional[str] = None,
+        status: Optional[Literal["pending", "sent", "delayed", "failed", "manual_retry"]] = None,
     ) -> Dict[str, Any]:
         return {
             "hours": hours,
             "environment": environment,
+            "invoice_id": invoice_id,
+            "document_id": document_id,
+            "event_type": event_type,
+            "status": status,
             "limit": limit,
             "cursor": cursor,
         }

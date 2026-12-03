@@ -8,7 +8,9 @@
 - **Safe retries.** Issuing an invoice and sending an email accept an idempotency key.
 - **Webhook signature check** in constant time.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.3.0) is <https://notas.arquivix.com/openapi.json>; a copy lives in [`spec/openapi.json`](spec/openapi.json) and a test checks that every one of its 94 operations has an SDK method.
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.4.0) is <https://notas.arquivix.com/openapi.json>; a copy lives in [`spec/openapi.json`](spec/openapi.json) and a test checks that every one of its 129 operations has an SDK method.
 
 ## Install
 
@@ -23,7 +25,7 @@ Start with a `arquivix_test_...` key: invoices issued with it have no fiscal val
 ```python
 import asyncio
 
-from arquivix_notas import Arquivix Notas
+from arquivix_notas import Arquivix
 
 
 async def main() -> None:
@@ -192,6 +194,37 @@ invoice, error = await arquivix.invoices.cancel(
 
 `description` (15 to 255 characters) is required for an authorized or processing invoice and optional for a queued one. Read the invoice again (or listen to the `nfse.invoice.cancelled` and `nfse.invoice.cancellation_rejected` webhooks) to see the outcome: `cancelled`, or back to `authorized` with `lastErrorCode` when the cancellation was rejected.
 
+## Revenue of the year against the MEI limit
+
+```python
+summary, error = await arquivix.companies.revenue_summary(company_id, year=2026)
+# summary["faturado_ano"], summary["limite_vigente"], summary["percentual_usado"],
+# summary["faixa"] ("ok" | "atencao" | "passou" | None), summary["por_mes"] (12 months)
+```
+
+Authorized NFS-e of the year by competence date. Without `year`, the current year.
+
+## NF-e, NFC-e and CT-e (homologação)
+
+Available in the test environment only for now (a live key answers `NFE_PRODUCTION_DISABLED`).
+
+```python
+settings, _ = await arquivix.companies.get_nfe_settings(company_id, check="sefaz")
+check, _ = await arquivix.invoices.validate(nfe_body)  # dry-run, nothing is issued
+accepted, _ = await arquivix.invoices.create(nfe_body, idempotency_key="pedido-1")
+gaps, _ = await arquivix.invoices.number_gaps("nfe", company_id=company_id)
+ready, _ = await arquivix.cte.readiness(company_id)
+```
+
+## Suggest a service code (preview)
+
+`service_codes.suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+
+```python
+data, _ = await arquivix.service_codes.suggest("criação de sites", company_id=company_id)
+# data["candidatos"][0]["cTribNac"], ["descricao"], ["confianca"]; data["aviso_mei"] for a MEI company
+```
+
 ## Look up a CNPJ, customers and favorite services
 
 ```python
@@ -301,30 +334,32 @@ Every contract operation (`operationId`) has a method; `test/test_contract_cover
 
 | Namespace | Operations |
 | --- | --- |
-| `arquivix.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate` |
-| `arquivix.certificates` | `upload`, `list`, `remove` |
-| `arquivix.dps_sequence` | `get`, `set` |
+| `arquivix.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings` |
+| `arquivix.certificates` | `upload`, `list`, `remove`, `procurador` |
+| `arquivix.dps_sequence` | `get`, `set`, `check`, `confirm` |
 | `arquivix.fiscal_profiles` | `list`, `upsert`, `approve` |
 | `arquivix.service_tax_profiles` | `list`, `create`, `update`, `remove`, `approve` |
 | `arquivix.service_favorites` | `list`, `create`, `remove` |
 | `arquivix.accountant_package` | `get`, `update`, `send`, `list_sends` |
 | `arquivix.invoice_package` | `summary`, `download` |
-| `arquivix.invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review` |
+| `arquivix.invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml` |
+| `arquivix.cte` | `create`, `list`, `iterate`, `get`, `events`, `readiness`, `resubmit`, `sync`, `cancel`, `correct`, `discard`, `pdf`, `xml`, `event_xml` |
 | `arquivix.schedules` | `list`, `iterate`, `get`, `update`, `pause`, `resume`, `cancel`, `list_runs`, `iterate_runs` |
 | `arquivix.imports` | `start`, `list`, `get`, `emit`, `list_rows`, `iterate_rows`, `update_row`, `discard`, `download_template`, `download_errors` |
 | `arquivix.customers` | `search`, `iterate`, `get`, `update`, `remove` |
 | `arquivix.cnpj` | `lookup` |
 | `arquivix.integrations` | `list_providers` |
 | `arquivix.integration_connections` | `create`, `list`, `get`, `validate`, `update_credentials`, `activate`, `pause`, `disconnect`, `list_rules`, `replace_rules`, `list_events`, `list_operations` |
-| `arquivix.integration_operations` | `complete_customer`, `retry` |
+| `arquivix.integration_operations` | `list_pending`, `get`, `resolve`, `ignore`, `complete_customer`, `retry` |
 | `arquivix.webhooks` | `create`, `remove`, `test`, `list`, `iterate`, `.deliveries.list`, `.deliveries.iterate`, `.deliveries.stats`, `.deliveries.retry` |
 | `arquivix.credits` | `balance`, `plans`, `history`, `iterate_history`, `preview_purchase` |
 | `arquivix.billing` | `plan`, `usage` |
 | `arquivix.fiscal_portal` | `status` |
 | `arquivix.plans` | `list`, `get`, `quote` (public price catalog, not in the contract) |
 | `arquivix.health` | `live`, `ready` |
+| `arquivix.service_codes` | `suggest` (preview, outside the contract for now) |
 
-Plans are `free`, `solo`, `equipe`, `empresa` and `escala` (plus `self-hosted` on a self-hosted instance): treat the slug as an open string and read the allowances from the plan. `credits.balance()` returns `balance` (plan notes left plus loose notes), `planRemaining` and `avulsoBalance`; buying notes is done in the dashboard (`credits.preview_purchase(units)` only prices it).
+Plans are `free`, `solo`, `equipe`, `empresa` and `escala`: treat the slug as an open string and read the allowances from the plan. `credits.balance()` returns `balance` (plan notes left plus loose notes), `planRemaining` and `avulsoBalance`; buying notes is done in the dashboard (`credits.preview_purchase(units)` only prices it).
 
 Webhooks created with an API key belong to that key's environment: a `arquivix_test_` key cannot reach live webhooks, and destinations on private networks are refused.
 

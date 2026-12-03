@@ -15,6 +15,7 @@ from .resources import (
     Cnpj,
     Companies,
     Credits,
+    CteResource,
     Customers,
     DpsSequences,
     FiscalPortal,
@@ -28,6 +29,7 @@ from .resources import (
     Invoices,
     Plans,
     Schedules,
+    ServiceCodes,
     ServiceFavorites,
     ServiceTaxProfiles,
     Webhooks,
@@ -92,6 +94,7 @@ class Arquivix:
         self.cnpj = Cnpj(t)
         self.companies = Companies(t)
         self.credits = Credits(t)
+        self.cte = CteResource(t)
         self.customers = Customers(t)
         self.dps_sequence = DpsSequences(t)
         self.fiscal_portal = FiscalPortal(t)
@@ -105,6 +108,8 @@ class Arquivix:
         self.invoices = Invoices(t)
         self.plans = Plans(t)
         self.schedules = Schedules(t)
+        # Preview: the route is not in the published contract yet.
+        self.service_codes = ServiceCodes(t)
         self.service_favorites = ServiceFavorites(t)
         self.service_tax_profiles = ServiceTaxProfiles(t)
         self.webhooks = Webhooks(t)

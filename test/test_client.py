@@ -51,7 +51,9 @@ def test_http_private_host_allowed() -> None:
 
 
 def test_http_public_host_allowed_with_flag() -> None:
-    client = Arquivix(api_key=API_KEY, base_url="http://api-notas.arquivix.com", allow_insecure_http=True)
+    client = Arquivix(
+        api_key=API_KEY, base_url="http://api-notas.arquivix.com", allow_insecure_http=True
+    )
     assert client.base_url == "http://api-notas.arquivix.com/v1"
 
 

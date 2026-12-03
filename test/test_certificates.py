@@ -45,7 +45,9 @@ async def test_upload_custom_file_name(arquivix: Arquivix) -> None:
     route = respx.post(f"{BASE_URL}/v1/companies/c_1/certificates").mock(
         return_value=httpx.Response(201, json={"data": CERT})
     )
-    _, error = await arquivix.certificates.upload("c_1", b"bytes", "pw", file_name="cert-brazil.pfx")
+    _, error = await arquivix.certificates.upload(
+        "c_1", b"bytes", "pw", file_name="cert-brazil.pfx"
+    )
     assert error is None
     assert b"cert-brazil.pfx" in route.calls[0].request.content
 

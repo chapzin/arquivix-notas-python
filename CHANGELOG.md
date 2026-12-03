@@ -6,6 +6,26 @@
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.4.0 (2026-12-03)
+
+Follows the public API contract 0.4.0 (`spec/openapi.json`, 129 operations, 50 webhook events).
+
+### Added
+
+- `companies.revenue_summary(company_id, year=None)` (`GET /companies/{id}/revenue-summary`): revenue of the year against the limit of the regime, month by month, with top customers and services.
+- NF-e and NFC-e (homologação only for now): `invoices.validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `get_by_external_id`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`; `companies.get_nfe_settings` / `update_nfe_settings`. `invoices.create` and `calculate` take `type: "nfe" | "nfce"` in the body.
+- CT-e (homologação only for now): new `cte` namespace with `create`, `list`, `iterate`, `get`, `events`, `readiness`, `resubmit`, `sync`, `cancel`, `correct`, `discard`, `pdf`, `xml`, `event_xml`.
+- `dps_sequence.check` / `confirm`, `certificates.procurador`, `integration_operations.list_pending|get|resolve|ignore`.
+- New optional filters: `invoices.list(type=, origin=)`, `invoices.pdf(layout=)`, `schedules.list|list_runs(type=)`, `service_favorites.list(kind=)`, `webhooks.deliveries.list(invoice_id=, document_id=, event_type=, status=)`.
+- `WEBHOOK_EVENTS` has the 50 events of the contract (`nfe.*`, `nfce.*`, `cte.*`).
+- Preview, outside the contract: `service_codes.suggest(q, company_id=None)` for `GET /service-codes/suggest`. The route is not published yet and may answer `404` until it is.
+- `README.pt-BR.md`.
+
+### Changed
+
+- Generated models follow the contract: `CustomerAddress` lost `country` and `municipalityCode` and gained `cityCode`, `complement`, `district`, `number`.
+- Lint and format fixes from `ruff`.
+
 ## 0.3.0
 
 Follows the public API contract 0.3.0 ([openapi.json](https://notas.arquivix.com/openapi.json), 94 operations).

@@ -34,3 +34,10 @@ AccountantSendParams = models.SendAccountantPackage
 class CompanyListParams(TypedDict, total=False):
     limit: int
     cursor: str
+
+
+RevenueSummary = models.RevenueSummary
+DpsNumberingCheck = models.DpsNumberingCheck
+DpsSequenceConfirmParams = models.ConfirmDpsNumbering
+NfeSettings = models.NfeSettings
+NfeSettingsUpdateParams = models.UpdateCompanyNfeSettings

@@ -273,6 +273,86 @@ CASES: Dict[str, Tuple[Call, Dict[str, str]]] = {
         lambda c: c.webhooks.deliveries.stats(hours=2, environment="live"),
         {},
     ),
+    "certificates_procurador": (lambda c: c.certificates.procurador("c_1"), {"companyId": "c_1"}),
+    "companies_getNfeSettings": (
+        lambda c: c.companies.get_nfe_settings("c_1", check="sefaz"),
+        {"id": "c_1"},
+    ),
+    "companies_updateNfeSettings": (
+        lambda c: c.companies.update_nfe_settings("c_1", {}),
+        {"id": "c_1"},
+    ),
+    "companies_revenueSummary": (
+        lambda c: c.companies.revenue_summary("c_1", year=2026),
+        {"id": "c_1"},
+    ),
+    "dpsSequence_check": (lambda c: c.dps_sequence.check("c_1"), {"id": "c_1"}),
+    "dpsSequence_confirm": (
+        lambda c: c.dps_sequence.confirm("c_1", {"lastNumber": 10}),
+        {"id": "c_1"},
+    ),
+    "cte_create": (lambda c: c.cte.create({}, idempotency_key="k1"), {}),
+    "cte_list": (lambda c: c.cte.list(company_id="c_1", status="authorized"), {}),
+    "cte_get": (lambda c: c.cte.get("t_1"), {"id": "t_1"}),
+    "cte_listEvents": (lambda c: c.cte.events("t_1"), {"id": "t_1"}),
+    "cte_readiness": (lambda c: c.cte.readiness("c_1"), {}),
+    "cte_resubmit": (lambda c: c.cte.resubmit("t_1", {}), {"id": "t_1"}),
+    "cte_sync": (lambda c: c.cte.sync("t_1"), {"id": "t_1"}),
+    "cte_cancel": (
+        lambda c: c.cte.cancel("t_1", {"justification": "Frete lançado em duplicidade"}),
+        {"id": "t_1"},
+    ),
+    "cte_correct": (lambda c: c.cte.correct("t_1", {}), {"id": "t_1"}),
+    "cte_discard": (lambda c: c.cte.discard("t_1"), {"id": "t_1"}),
+    "cte_downloadPdf": (lambda c: c.cte.pdf("t_1"), {"id": "t_1"}),
+    "cte_downloadXml": (lambda c: c.cte.xml("t_1"), {"id": "t_1"}),
+    "cte_downloadEventXml": (
+        lambda c: c.cte.event_xml("t_1", "e_1"),
+        {"id": "t_1", "eventId": "e_1"},
+    ),
+    "integrationOperations_get": (
+        lambda c: c.integration_operations.get("o_1"),
+        {"id": "o_1"},
+    ),
+    "integrationOperations_listPending": (
+        lambda c: c.integration_operations.list_pending(environment="test", limit=5),
+        {},
+    ),
+    "integrationOperations_resolve": (
+        lambda c: c.integration_operations.resolve("o_1", {"sendEmail": True}),
+        {"id": "o_1"},
+    ),
+    "integrationOperations_ignore": (
+        lambda c: c.integration_operations.ignore("o_1", {"reason": "Venda de teste"}),
+        {"id": "o_1"},
+    ),
+    "invoices_correct": (lambda c: c.invoices.correct("i_1", {}), {"id": "i_1"}),
+    "invoices_createInutilization": (
+        lambda c: c.invoices.create_inutilization("nfe", {}, idempotency_key="k1"),
+        {},
+    ),
+    "invoices_listInutilizations": (
+        lambda c: c.invoices.list_inutilizations("nfe", company_id="c_1", status="pending"),
+        {},
+    ),
+    "invoices_downloadInutilizationXml": (
+        lambda c: c.invoices.inutilization_xml("u_1", "nfce"),
+        {"id": "u_1"},
+    ),
+    "invoices_discard": (lambda c: c.invoices.discard("i_1"), {"id": "i_1"}),
+    "invoices_sync": (lambda c: c.invoices.sync("i_1"), {"id": "i_1"}),
+    "invoices_resubmit": (lambda c: c.invoices.resubmit("i_1", {}), {"id": "i_1"}),
+    "invoices_validate": (lambda c: c.invoices.validate({}, include_xml=True), {}),
+    "invoices_getByExternalId": (
+        lambda c: c.invoices.get_by_external_id("pedido-1"),
+        {"externalId": "pedido-1"},
+    ),
+    "invoices_downloadEventXml": (
+        lambda c: c.invoices.event_xml("i_1", "e_1"),
+        {"id": "i_1", "eventId": "e_1"},
+    ),
+    "invoices_numbering": (lambda c: c.invoices.numbering("nfe"), {}),
+    "invoices_numberGaps": (lambda c: c.invoices.number_gaps("nfce", company_id="c_1"), {}),
 }
 
 
@@ -303,8 +383,8 @@ OPERATIONS = _operations()
 
 
 def test_contract_is_the_expected_version() -> None:
-    assert SPEC["info"]["version"] == "0.3.0"
-    assert len(OPERATIONS) == 94
+    assert SPEC["info"]["version"] == "0.4.0"
+    assert len(OPERATIONS) == 129
 
 
 def test_every_operation_has_a_case_and_no_case_is_stale() -> None:

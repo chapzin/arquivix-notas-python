@@ -24,8 +24,15 @@ class Schedules:
         company_id: Optional[str],
         limit: Optional[int],
         cursor: Optional[str],
+        type: Optional[Literal["nfse", "nfe"]] = None,
     ) -> Dict[str, Any]:
-        return {"status": status, "companyId": company_id, "limit": limit, "cursor": cursor}
+        return {
+            "type": type,
+            "status": status,
+            "companyId": company_id,
+            "limit": limit,
+            "cursor": cursor,
+        }
 
     async def list(
         self,
@@ -34,8 +41,11 @@ class Schedules:
         company_id: Optional[str] = None,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        type: Optional[Literal["nfse", "nfe"]] = None,
     ) -> Result[Dict[str, Any]]:
-        return await self._t.list_page("/schedules", self._query(status, company_id, limit, cursor))
+        return await self._t.list_page(
+            "/schedules", self._query(status, company_id, limit, cursor, type)
+        )
 
     def iterate(
         self,
@@ -44,9 +54,10 @@ class Schedules:
         company_id: Optional[str] = None,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        type: Optional[Literal["nfse", "nfe"]] = None,
     ) -> AsyncIterator[Schedule]:
         """Yield every schedule across pages (raises on a page failure)."""
-        return self._t.iterate("/schedules", self._query(status, company_id, limit, cursor))
+        return self._t.iterate("/schedules", self._query(status, company_id, limit, cursor, type))
 
     async def get(self, schedule_id: str) -> Result[Schedule]:
         return await self._t.request("GET", f"/schedules/{seg(schedule_id)}")
@@ -72,10 +83,11 @@ class Schedules:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        type: Optional[Literal["nfse", "nfe"]] = None,
     ) -> Result[Dict[str, Any]]:
         """Log of every attempt to run the schedule, newest first."""
         return await self._t.list_page(
-            f"/schedules/{seg(schedule_id)}/runs", {"limit": limit, "cursor": cursor}
+            f"/schedules/{seg(schedule_id)}/runs", {"type": type, "limit": limit, "cursor": cursor}
         )
 
     def iterate_runs(
@@ -84,7 +96,8 @@ class Schedules:
         *,
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
+        type: Optional[Literal["nfse", "nfe"]] = None,
     ) -> AsyncIterator[ScheduleRun]:
         return self._t.iterate(
-            f"/schedules/{seg(schedule_id)}/runs", {"limit": limit, "cursor": cursor}
+            f"/schedules/{seg(schedule_id)}/runs", {"type": type, "limit": limit, "cursor": cursor}
         )

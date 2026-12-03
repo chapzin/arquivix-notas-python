@@ -5,10 +5,11 @@ A connection and its operations belong to the key's environment (``test`` or ``l
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from ..error import Result
 from ..transport import Transport, seg
+from ..types import models
 from ..types.customer import (
     IntegrationCompleteCustomerParams,
     IntegrationConnection,
@@ -122,6 +123,38 @@ class IntegrationOperations:
         """Fill in the customer of an operation that was waiting for it."""
         return await self._t.request(
             "PATCH", f"/integrations/operations/{seg(operation_id)}/customer", json=params
+        )
+
+    async def list_pending(
+        self,
+        *,
+        environment: Optional[Literal["test", "live"]] = None,
+        limit: Optional[int] = None,
+    ) -> Result[List[IntegrationOperation]]:
+        """Sales of every connection waiting for you (``needs_attention``), newest first."""
+        return await self._t.request(
+            "GET",
+            "/integrations/operations",
+            query={"environment": environment, "limit": limit},
+        )
+
+    async def get(self, operation_id: str) -> Result[models.IntegrationOperationDetail]:
+        return await self._t.request("GET", f"/integrations/operations/{seg(operation_id)}")
+
+    async def resolve(
+        self, operation_id: str, params: Optional[models.ResolveOperation] = None
+    ) -> Result[models.IntegrationOperationResolved]:
+        """Complete what the sale lacks (customer, service) and issue its invoice. Safe to repeat."""
+        return await self._t.request(
+            "POST", f"/integrations/operations/{seg(operation_id)}/resolve", json=params or {}
+        )
+
+    async def ignore(
+        self, operation_id: str, params: models.IgnoreOperation
+    ) -> Result[IntegrationOperation]:
+        """Leave the sale without an invoice, with the reason."""
+        return await self._t.request(
+            "POST", f"/integrations/operations/{seg(operation_id)}/ignore", json=params
         )
 
     async def retry(self, operation_id: str) -> Result[IntegrationOperationRetry]:
