@@ -114,3 +114,17 @@ async def test_iterate_walks_two_pages(arquivix: Arquivix) -> None:
     items = await collect(arquivix.companies.iterate(limit=1))
     assert [item["id"] for item in items] == ["c_1", "c_2"]
     assert "cursor=cur_2" in str(route.calls[1].request.url)
+
+
+@respx.mock
+async def test_get_keeps_new_and_unknown_municipality_agreement_status(arquivix: Arquivix) -> None:
+    for status in ("no_national_issuer", "status_from_the_future"):
+        agreement = {"status": status, "agreementType": None, "checkedAt": "2026-12-03T12:00:00Z"}
+        respx.get(f"{BASE_URL}/v1/companies/c_1").mock(
+            return_value=httpx.Response(
+                200, json={"data": {**COMPANY, "municipalityAgreement": agreement}}
+            )
+        )
+        data, error = await arquivix.companies.get("c_1")
+        assert error is None
+        assert data["municipalityAgreement"]["status"] == status
