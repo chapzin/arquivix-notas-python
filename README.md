@@ -10,7 +10,7 @@
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.4.0) is <https://notas.arquivix.com/openapi.json>; a copy lives in [`spec/openapi.json`](spec/openapi.json) and a test checks that every one of its 138 operations has an SDK method.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.6.0) is <https://notas.arquivix.com/openapi.json>; a copy lives in [`spec/openapi.json`](spec/openapi.json) and a test checks that every one of its 146 operations has an SDK method.
 
 ## Install
 
@@ -203,7 +203,12 @@ summary, error = await arquivix.companies.revenue_summary(company_id, year=2026)
 # summary["excesso"] ("ate_20" | "acima_20" | None), summary["excesso_efeito"], summary["aviso_ano_anterior"] (MEI above the limit; all three null outside the MEI)
 ```
 
-Authorized NFS-e of the year by competence date. Without `year`, the current year.
+Authorized NFS-e of the year by competence date. Without `year`, the current year. NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `origem` (`todas` by default, `arquivix`, `externa`) filters `faturado_ano`, `por_mes` and the tops, `faturado_por_origem` always brings both totals, and the limit fields always add both origins.
+
+```python
+own, error = await arquivix.companies.revenue_summary(company_id, 2026, origem="arquivix")
+# own["origem"], own["faturado_por_origem"]["arquivix"], own["faturado_por_origem"]["externa"]
+```
 
 ## NF-e, NFC-e and CT-e (homologação)
 
@@ -240,6 +245,39 @@ await arquivix.invoices.mark_paid(invoice_id)  # paidAt; unmark_paid undoes it
 
 ```python
 await arquivix.email_preferences.update({"dasMeiReminder": False})
+```
+
+## Payment reminder to the customer
+
+Off by default. When on, the customer of each NFS-e issued after `enabledAt` gets at most 2 e-mails with the QR Code, the Pix copia e cola and the link of the note, `daysAfterIssue` days apart (1 to 30, default 3), while the note is authorized and not marked paid and the company has a Pix key. At most 1 reminder a day to the same customer and 200 a day per account; the customer can stop them from the link in the e-mail. `replyTo: None` sends the replies to the account owner.
+
+```python
+reminder, error = await arquivix.companies.set_payment_reminder(
+    company_id, {"enabled": True, "daysAfterIssue": 5, "replyTo": "financeiro@empresa.com.br"}
+)
+# reminder["enabledAt"], reminder["maxReminders"] (2)
+# errors PAYMENT_REMINDER_DAYS_INVALID and PAYMENT_REMINDER_REPLY_TO_INVALID
+```
+
+## External invoices (read only)
+
+NFS-e the company issued outside Arquivix Notas, or received as taker, imported read only from the national portal. They never use credits; cancelling or replacing one answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+
+```python
+page, error = await arquivix.external_invoices.list(company_id=company_id, direction="issued", year=2026)
+note, error = await arquivix.external_invoices.get(page["data"][0]["id"])
+overview, error = await arquivix.invoices.overview(period="30d", source="all")
+# overview["recentInvoices"] may carry short lines with source "external"
+```
+
+## Push notices (signed-in person)
+
+`devices` and `notification_preferences` belong to a person signed in to the app: called with an API key the API answers `403 USER_REQUIRED`. Sending stays off until the platform turns it on.
+
+```python
+device, error = await arquivix.devices.register({"token": fcm_token, "platform": "android"})
+await arquivix.notification_preferences.update({"push": {"invoiceViewed": False}})
+await arquivix.devices.remove(device["id"])
 ```
 
 ## Look up a CNPJ, customers and favorite services
@@ -351,7 +389,7 @@ Every contract operation (`operationId`) has a method; `test/test_contract_cover
 
 | Namespace | Operations |
 | --- | --- |
-| `arquivix.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key` |
+| `arquivix.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key`, `get_payment_reminder`, `set_payment_reminder` |
 | `arquivix.certificates` | `upload`, `list`, `remove`, `procurador` |
 | `arquivix.dps_sequence` | `get`, `set`, `check`, `confirm` |
 | `arquivix.fiscal_profiles` | `list`, `upsert`, `approve` |
@@ -376,6 +414,9 @@ Every contract operation (`operationId`) has a method; `test/test_contract_cover
 | `arquivix.health` | `live`, `ready` |
 | `arquivix.service_codes` | `suggest` |
 | `arquivix.email_preferences` | `get`, `update` |
+| `arquivix.external_invoices` | `list`, `iterate`, `get` |
+| `arquivix.devices` | `register`, `remove` (signed-in person only) |
+| `arquivix.notification_preferences` | `get`, `update` (signed-in person only) |
 
 Plans are `free`, `solo`, `equipe`, `empresa` and `escala`: treat the slug as an open string and read the allowances from the plan. `credits.balance()` returns `balance` (plan notes left plus loose notes), `planRemaining` and `avulsoBalance`; buying notes is done in the dashboard (`credits.preview_purchase(units)` only prices it).
 

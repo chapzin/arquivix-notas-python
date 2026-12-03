@@ -874,6 +874,14 @@ class Deleted(TypedDict):
     deleted: Literal[True]
 
 
+class Device(TypedDict):
+    id: str
+    platform: Literal["android", "ios"]
+    createdAt: str
+    # Last time the app registered this token.
+    updatedAt: str
+
+
 class DpsNumberingCheck(TypedDict):
     series: str
     # The number the next note would take.
@@ -920,6 +928,37 @@ class ExplainedError(TypedDict):
     # accountant
     reconhecido: bool
     mensagem_original: Optional[str]
+
+
+class ExternalInvoice(TypedDict):
+    id: str
+    type: Literal["nfse"]
+    source: Literal["external"]
+    readOnly: Literal[True]
+    # For a received note (the company is the taker): it is kept here but does not count in the
+    # revenue nor in the MEI limit.
+    notice: Optional[str]
+    companyId: str
+    environment: Literal["test", "live"]
+    # `issued`: the company is the provider. `received`: the company is the taker.
+    direction: Literal["issued", "received"]
+    status: Literal["authorized", "cancelled"]
+    accessKey: str
+    nfseNumber: str
+    # Processed at the portal (`dhProc`).
+    issuedAt: str
+    competenceDate: str
+    # Service amount (`vServ`), in reais.
+    amount: float
+    providerTaxId: Optional[str]
+    providerName: Optional[str]
+    takerTaxId: Optional[str]
+    takerName: Optional[str]
+    # National taxation code (`cTribNac`).
+    serviceCode: Optional[str]
+    serviceDescription: Optional[str]
+    cancelledAt: Optional[str]
+    importedAt: str
 
 
 class _FiscalProfileRequired(TypedDict):
@@ -1467,7 +1506,7 @@ class InvoiceOptions(TypedDict, total=False):
     type: Literal["IMMEDIATE", "SCHEDULE", "RECURRING"]
 
 
-InvoiceOverview = TypedDict("InvoiceOverview", {"counts": "OverviewCounts", "dailyActivity": "List[OverviewDay]", "from": "str", "period": "Literal[\"7d\", \"30d\"]", "recentInvoices": "List[Union[Invoice, OverviewNfeItem]]", "timezone": "str", "to": "str"}, total=True)
+InvoiceOverview = TypedDict("InvoiceOverview", {"counts": "OverviewCounts", "dailyActivity": "List[OverviewDay]", "from": "str", "period": "Literal[\"7d\", \"30d\"]", "recentInvoices": "List[Union[Invoice, OverviewNfeItem, OverviewExternalItem]]", "source": "Literal[\"all\", \"arquivix\", \"external\"]", "timezone": "str", "to": "str"}, total=True)
 
 class InvoicePix(TypedDict):
     invoiceId: str
@@ -2186,6 +2225,23 @@ class NfseInvoiceRequest(CreateInvoice, total=False):
     type: Literal["nfse"]
 
 
+class NotificationPreferencesPush(TypedDict):
+    # An NFS-e, NF-e or NFC-e was authorized.
+    invoiceAuthorized: bool
+    # An NFS-e, NF-e or NFC-e was rejected.
+    invoiceRejected: bool
+    # The customer opened the public link of an NFS-e.
+    invoiceViewed: bool
+    # An NFS-e was marked as paid.
+    invoicePaid: bool
+    # The monthly DAS-MEI reminder, on the day it goes out.
+    dasMeiReminder: bool
+
+
+class NotificationPreferences(TypedDict):
+    push: NotificationPreferencesPush
+
+
 class _ObligationRequired(TypedDict):
     status: Literal["REQUIRED", "NOT_APPLICABLE", "UNSUPPORTED", "MISSING_CONFIGURATION"]
 
@@ -2211,6 +2267,26 @@ class OverviewCounts(TypedDict):
 class OverviewDay(TypedDict):
     date: str
     count: float
+
+
+class OverviewExternalItem(TypedDict):
+    id: str
+    type: Literal["nfse"]
+    source: Literal["external"]
+    readOnly: Literal[True]
+    companyId: str
+    environment: Literal["test", "live"]
+    status: Literal["authorized", "cancelled"]
+    number: Optional[float]
+    accessKey: str
+    # Service amount (`vServ`), a decimal text.
+    amount: str
+    # Name of the taker.
+    recipientName: Optional[str]
+    # Processed at the national portal (`dhProc`).
+    authorizedAt: str
+    # Same as `authorizedAt`.
+    createdAt: str
 
 
 class OverviewNfeItem(TypedDict):
@@ -2240,6 +2316,21 @@ class PackageSummary(TypedDict):
     limit: int
     companyName: str
     companyTaxId: str
+
+
+class PaymentReminder(TypedDict):
+    # The customers of the company get a payment reminder. Off by default.
+    enabled: bool
+    # Days after the issue of the NFS-e to send the first reminder; the second one goes the same
+    # number of days after the first.
+    daysAfterIssue: int
+    # Most reminders one NFS-e gets.
+    maxReminders: Literal[2]
+    # Where the reply of the customer goes; null uses the e-mail of the owner of the account.
+    replyTo: Optional[str]
+    # When it was turned on. Only notes issued from then on get reminders; null while it is off.
+    enabledAt: Optional[str]
+    updatedAt: Optional[str]
 
 
 class Pendency(TypedDict):
@@ -2430,6 +2521,19 @@ class PurchasePreview(TypedDict):
     totalCents: int
 
 
+class PushPreferences(TypedDict, total=False):
+    # On the DAS-MEI due day (the 20th or the next business day), apart from the e-mail reminder.
+    dasMeiReminder: bool
+    # An NFS-e, NF-e or NFC-e was authorized.
+    invoiceAuthorized: bool
+    # An NFS-e was marked as paid.
+    invoicePaid: bool
+    # An NFS-e, NF-e or NFC-e was rejected.
+    invoiceRejected: bool
+    # The customer opened the public link of an NFS-e.
+    invoiceViewed: bool
+
+
 class PutRules(TypedDict):
     rules: List[IntegrationRuleInput]
 
@@ -2464,6 +2568,12 @@ class RecurrenceOptions(_RecurrenceOptionsRequired, total=False):
     endsOn: str
 
 
+class RegisterDevice(TypedDict):
+    # The FCM registration token the app got from Firebase (Android and iOS). Never shown back.
+    token: str
+    platform: Literal["android", "ios"]
+
+
 class RegistryWarning(TypedDict):
     code: Literal["TAX_REGIME_REGISTRY_MISMATCH", "MEI_MUNICIPALITY_MISMATCH"]
     message: str
@@ -2483,6 +2593,13 @@ class ResolveOperation(TypedDict, total=False):
     service: SaleService
 
 
+class RevenueSummaryFaturado_por_origem(TypedDict):
+    """Year total of each origin, whatever `origem` is."""
+
+    arquivix: float
+    externa: float
+
+
 class RevenueSummaryTop_clientesItem(TypedDict):
     nome: str
     total: float
@@ -2498,11 +2615,16 @@ class RevenueSummary(TypedDict):
     company_id: str
     year: int
     regime: Optional[Literal["MEI", "Simples Nacional", "Lucro Presumido", "Lucro Real"]]
-    # Authorized NFS-e of the year by competence date, in reais. Cancelled notes stay out; a
-    # replaced note counts once (its substitute).
+    # Origin asked: `arquivix`, NFS-e issued here; `externa`, NFS-e the company issued elsewhere,
+    # imported from the national portal; `todas`, both.
+    origem: Literal["todas", "arquivix", "externa"]
+    # Authorized NFS-e of the year by competence date, of the origin asked, in reais. Cancelled
+    # notes stay out; a replaced note counts once (its substitute).
     faturado_ano: float
-    # 12 totals in reais, January first.
+    # 12 totals in reais of the origin asked, January first.
     por_mes: List[float]
+    # Year total of each origin, whatever `origem` is.
+    faturado_por_origem: RevenueSummaryFaturado_por_origem
     # Limit of the regime for the year, in reais. MEI: R$ 81.000,00 up to 2026, R$ 110.000,00 in
     # 2027 and R$ 140.000,00 from 2028 (LC 238/2026, conditioned on the annual budget law, art.
     # 3º); in the opening year, the monthly share times the months since the opening month.
@@ -2511,7 +2633,8 @@ class RevenueSummary(TypedDict):
     limite_vigente: Optional[float]
     # The rule used, with the 20% tolerance, in Portuguese.
     limite_regra: str
-    # faturado_ano / limite_vigente, in percent.
+    # Revenue of both origins / limite_vigente, in percent. The limit fields (percentual_usado,
+    # projecao_ano, faixa, excesso) always add both origins.
     percentual_usado: Optional[float]
     # Current year: average of the closed months times the active months of the year (null in the
     # first month). Past years: faturado_ano.
@@ -2733,6 +2856,16 @@ class SetDpsSequence(TypedDict):
     lastNumber: int
 
 
+class SetPaymentReminder(TypedDict, total=False):
+    # Days after the issue of the note for the first reminder; the second one comes the same
+    # number of days after the first.
+    daysAfterIssue: float
+    # Turns the reminder on or off. Turning it on reaches the notes issued from that moment on.
+    enabled: bool
+    # Where the customer's reply goes. null uses the e-mail of the account owner.
+    replyTo: Optional[str]
+
+
 class _SetPixKeyRequired(TypedDict):
     type: Literal["cpf", "cnpj", "email", "phone", "random"]
     # The key. CPF and CNPJ with or without punctuation, e-mail, phone with area code (+55 is
@@ -2861,6 +2994,11 @@ class UpdateEmailPreferences(TypedDict):
 class UpdateImportRow(TypedDict, total=False):
     # Fields of the invoice to change (same shape as POST /invoices).
     item: Dict[str, Any]
+
+
+class UpdateNotificationPreferences(TypedDict):
+    # Push notices to change; the ones left out stay as they are.
+    push: PushPreferences
 
 
 class UpdateSchedule(TypedDict, total=False):

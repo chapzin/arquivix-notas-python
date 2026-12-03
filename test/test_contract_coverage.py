@@ -296,6 +296,26 @@ CASES: Dict[str, Tuple[Call, Dict[str, str]]] = {
     "invoices_getPix": (lambda c: c.invoices.pix("i_1"), {"id": "i_1"}),
     "invoices_markPaid": (lambda c: c.invoices.mark_paid("i_1"), {"id": "i_1"}),
     "invoices_unmarkPaid": (lambda c: c.invoices.unmark_paid("i_1"), {"id": "i_1"}),
+    "companies_getPaymentReminder": (
+        lambda c: c.companies.get_payment_reminder("c_1"),
+        {"id": "c_1"},
+    ),
+    "companies_setPaymentReminder": (
+        lambda c: c.companies.set_payment_reminder("c_1", {"enabled": True}),
+        {"id": "c_1"},
+    ),
+    "devices_register": (
+        lambda c: c.devices.register({"token": "t", "platform": "ios"}),
+        {},
+    ),
+    "devices_delete": (lambda c: c.devices.remove("d_1"), {"id": "d_1"}),
+    "notificationPreferences_get": (lambda c: c.notification_preferences.get(), {}),
+    "notificationPreferences_update": (
+        lambda c: c.notification_preferences.update({"push": {"invoicePaid": False}}),
+        {},
+    ),
+    "externalInvoices_list": (lambda c: c.external_invoices.list(direction="received"), {}),
+    "externalInvoices_get": (lambda c: c.external_invoices.get("e_1"), {"id": "e_1"}),
     "serviceCodes_suggest": (
         lambda c: c.service_codes.suggest("criação de sites", company_id="c_1"),
         {},
@@ -401,8 +421,8 @@ OPERATIONS = _operations()
 
 
 def test_contract_is_the_expected_version() -> None:
-    assert SPEC["info"]["version"] == "0.5.0"
-    assert len(OPERATIONS) == 138
+    assert SPEC["info"]["version"] == "0.6.0"
+    assert len(OPERATIONS) == 146
 
 
 def test_every_operation_has_a_case_and_no_case_is_stale() -> None:

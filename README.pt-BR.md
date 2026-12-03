@@ -4,7 +4,7 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.4.0, 138 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.6.0, 146 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
@@ -41,7 +41,12 @@ resumo, error = await arquivix.companies.revenue_summary(empresa_id, year=2026)
 # resumo["excesso"] ("ate_20" | "acima_20" | None), resumo["excesso_efeito"], resumo["aviso_ano_anterior"] (MEI acima do limite; os três nulos fora do MEI)
 ```
 
-Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite.
+Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite. As NFS-e que a empresa emitiu fora do Arquivix Notas, importadas do portal nacional, também contam: `origem` (`todas` por padrão, `arquivix`, `externa`) filtra `faturado_ano`, `por_mes` e os tops; `faturado_por_origem` traz sempre os dois totais, e os campos do limite somam sempre as duas origens.
+
+```python
+daqui, error = await arquivix.companies.revenue_summary(empresa_id, 2026, origem="arquivix")
+# daqui["origem"], daqui["faturado_por_origem"]["arquivix"], daqui["faturado_por_origem"]["externa"]
+```
 
 ## NF-e, NFC-e e CT-e (homologação)
 
@@ -77,4 +82,33 @@ await arquivix.invoices.mark_paid(nota_id)  # paidAt; unmark_paid undoes it
 
 ```python
 await arquivix.email_preferences.update({"dasMeiReminder": False})
+```
+
+## Lembrete de cobrança ao tomador
+
+Desligado por padrão. Ligado, o tomador de cada NFS-e emitida depois de `enabledAt` recebe no máximo 2 e-mails com o QR Code, o Pix copia e cola e o link da nota, com `daysAfterIssue` dias de intervalo (1 a 30, padrão 3), enquanto a nota está autorizada, não marcada como paga, e a empresa tem chave Pix. No máximo 1 lembrete por dia ao mesmo tomador e 200 por dia por conta; o tomador pode parar os lembretes pelo link do e-mail. `replyTo: None` manda as respostas para o dono da conta.
+
+```python
+lembrete, error = await arquivix.companies.set_payment_reminder(
+    empresa_id, {"enabled": True, "daysAfterIssue": 5, "replyTo": "financeiro@empresa.com.br"}
+)
+# erros PAYMENT_REMINDER_DAYS_INVALID e PAYMENT_REMINDER_REPLY_TO_INVALID
+```
+
+## Notas externas (só leitura)
+
+NFS-e que a empresa emitiu fora do Arquivix Notas, ou recebeu como tomadora, importadas só para leitura do portal nacional. Não gastam crédito; cancelar ou substituir uma delas responde `409 EXTERNAL_INVOICE_READ_ONLY`.
+
+```python
+pagina, error = await arquivix.external_invoices.list(company_id=empresa_id, direction="issued", year=2026)
+visao, error = await arquivix.invoices.overview(period="30d", source="all")
+```
+
+## Avisos no celular (pessoa logada)
+
+`devices` e `notification_preferences` pertencem a uma pessoa logada no app: com chave de API a resposta é `403 USER_REQUIRED`. O envio fica desligado até a plataforma ligar.
+
+```python
+aparelho, error = await arquivix.devices.register({"token": token_fcm, "platform": "android"})
+await arquivix.notification_preferences.update({"push": {"invoiceViewed": False}})
 ```

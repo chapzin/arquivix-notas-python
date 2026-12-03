@@ -121,10 +121,17 @@ from .types import (
     models,
 )
 from .types.receivables import (
+    Device,
+    DeviceRegisterParams,
     EmailPreferences,
     EmailPreferencesUpdateParams,
     ExplainedError,
+    ExternalInvoice,
     InvoicePix,
+    NotificationPreferences,
+    NotificationPreferencesUpdateParams,
+    PaymentReminder,
+    PaymentReminderSetParams,
     Pendency,
     PixKey,
     PixKeySetParams,
@@ -134,7 +141,14 @@ from .webhooks import ArquivixWebhooks
 __version__ = VERSION
 
 __all__ = [
+    "Device",
+    "DeviceRegisterParams",
     "EmailPreferences",
+    "ExternalInvoice",
+    "NotificationPreferences",
+    "NotificationPreferencesUpdateParams",
+    "PaymentReminder",
+    "PaymentReminderSetParams",
     "EmailPreferencesUpdateParams",
     "ExplainedError",
     "InvoicePix",

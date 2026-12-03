@@ -10,7 +10,9 @@ from .company_setup import DpsSequences, FiscalProfiles, ServiceTaxProfiles
 from .credits import Credits
 from .cte import CteResource
 from .customers import Cnpj, Customers
+from .devices import Devices, NotificationPreferences
 from .email_preferences import EmailPreferences
+from .external_invoices import ExternalInvoices
 from .fiscal_portal import FiscalPortal
 from .health import Health
 from .imports import Imports
@@ -33,7 +35,9 @@ __all__ = [
     "CteResource",
     "Customers",
     "Deliveries",
+    "Devices",
     "EmailPreferences",
+    "ExternalInvoices",
     "DpsSequences",
     "FiscalPortal",
     "FiscalProfiles",
@@ -44,6 +48,7 @@ __all__ = [
     "Integrations",
     "InvoicePackage",
     "Invoices",
+    "NotificationPreferences",
     "Plans",
     "Schedules",
     "ServiceCodes",

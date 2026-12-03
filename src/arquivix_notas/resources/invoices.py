@@ -210,10 +210,19 @@ class Invoices:
         )
 
     async def overview(
-        self, *, period: Optional[Literal["7d", "30d"]] = None
+        self,
+        *,
+        period: Optional[Literal["7d", "30d"]] = None,
+        source: Optional[Literal["arquivix", "all", "external"]] = None,
     ) -> Result[InvoiceOverview]:
-        """Counts and daily activity for the key's environment (``7d`` by default)."""
-        return await self._t.request("GET", "/invoices/overview", query={"period": period})
+        """Counts and daily activity for the key's environment (``7d`` by default).
+
+        ``source="all"`` or ``"external"`` also brings the NFS-e imported from the national portal
+        (short lines with ``source: "external"``).
+        """
+        return await self._t.request(
+            "GET", "/invoices/overview", query={"period": period, "source": source}
+        )
 
     async def review(self, params: InvoiceReviewParams) -> Result[InvoiceReviewResult]:
         """Resolve invoices in ``manual_review`` (up to 100): retry or discard. Answers ``202``."""

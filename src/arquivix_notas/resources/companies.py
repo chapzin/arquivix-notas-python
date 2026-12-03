@@ -14,7 +14,7 @@ from ..types.company import (
     NfeSettingsUpdateParams,
     RevenueSummary,
 )
-from ..types.receivables import PixKey, PixKeySetParams
+from ..types.receivables import PaymentReminder, PaymentReminderSetParams, PixKey, PixKeySetParams
 
 
 def _query(limit: Optional[int], cursor: Optional[str]) -> Dict[str, Any]:
@@ -53,15 +53,39 @@ class Companies:
         return await self._t.request("DELETE", f"/companies/{company_id}")
 
     async def revenue_summary(
-        self, company_id: str, year: Optional[int] = None
+        self,
+        company_id: str,
+        year: Optional[int] = None,
+        *,
+        origem: Optional[Literal["todas", "arquivix", "externa"]] = None,
     ) -> Result[RevenueSummary]:
         """Revenue of the year against the limit of the regime (MEI, Simples Nacional).
 
         Authorized NFS-e of the year by competence date, month by month, with the top customers
-        and services. Without ``year``, the current year in São Paulo.
+        and services. Without ``year``, the current year in São Paulo. ``origem`` (``todas`` by
+        default, ``arquivix``, ``externa``) filters the totals by origin; ``faturado_por_origem``
+        and the limit fields always add both.
         """
         return await self._t.request(
-            "GET", f"/companies/{seg(company_id)}/revenue-summary", query={"year": year}
+            "GET",
+            f"/companies/{seg(company_id)}/revenue-summary",
+            query={"year": year, "origem": origem},
+        )
+
+    async def get_payment_reminder(self, company_id: str) -> Result[PaymentReminder]:
+        """Payment reminder to the customers of the company (off by default)."""
+        return await self._t.request("GET", f"/companies/{seg(company_id)}/payment-reminder")
+
+    async def set_payment_reminder(
+        self, company_id: str, params: PaymentReminderSetParams
+    ) -> Result[PaymentReminder]:
+        """Turns the payment reminder on or off.
+
+        At most 2 e-mails with the Pix of the note, ``daysAfterIssue`` (1 to 30, default 3) apart.
+        ``replyTo: None`` uses the e-mail of the account owner.
+        """
+        return await self._t.request(
+            "PUT", f"/companies/{seg(company_id)}/payment-reminder", json=params
         )
 
     async def get_pix_key(self, company_id: str) -> Result[Optional[PixKey]]:
