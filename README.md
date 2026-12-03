@@ -283,7 +283,7 @@ await arquivix.devices.remove(device["id"])
 ## Look up a CNPJ, customers and favorite services
 
 ```python
-profile, error = await arquivix.cnpj.lookup("11222333000181")        # error.code == "CNPJ_INVALID" when malformed
+profile, error = await arquivix.cnpj.lookup("11222333000181")        # error.code == "ERROR_CNPJ_INVALID" when malformed
 
 page, error = await arquivix.customers.search(search="ana", limit=20)  # saved customers, most recent first
 customer, error = await arquivix.customers.get("52998224725")
@@ -439,7 +439,7 @@ Changing plans, checkout and the billing portal exist only in the dashboard, so 
 
 - **Auth.** Every request sends `X-API-Key` and a `User-Agent` of `arquivix-notas-python/<version>`. Keys are `arquivix_test_...` or `arquivix_live_...` and belong to one account and environment; the key decides the environment.
 - **Responses.** Single resources and list items come back as the API's `data`; lists add `pagination`.
-- **Errors.** Network failures, timeouts, non-2xx responses and malformed JSON all return a `ArquivixApiError`. `code` is an open string (the API's `ERROR_*` codes and a few others such as `NO_PLAN_ASSIGNED`), falling back to `http_<status>`; `rate_limit` holds the `X-RateLimit-*` headers when sent; transport failures use `network_error`, `timeout` and `invalid_json`. On `429`, `retry_after` holds the seconds to wait.
+- **Errors.** Network failures, timeouts, non-2xx responses and malformed JSON all return a `ArquivixApiError`. `code` is an open string (the API's `ERROR_*` codes), falling back to `http_<status>`; `rate_limit` holds the `X-RateLimit-*` headers when sent; transport failures use `network_error`, `timeout` and `invalid_json`. On `429`, `retry_after` holds the seconds to wait.
 
 ## Development
 

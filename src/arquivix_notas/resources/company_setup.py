@@ -29,7 +29,7 @@ class DpsSequences:
     async def set(self, company_id: str, params: DpsSequenceSetParams) -> Result[DpsSequence]:
         """Continue the DPS numbering from the last note issued elsewhere.
 
-        Error ``DPS_NUMBER_BELOW_CURRENT`` when the number is lower than the current one.
+        Error ``ERROR_DPS_NUMBER_BELOW_CURRENT`` when the number is lower than the current one.
         """
         return await self._t.request(
             "PUT", f"/companies/{seg(company_id)}/dps-sequence", json=params

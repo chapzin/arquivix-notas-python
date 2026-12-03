@@ -80,7 +80,7 @@ async def test_billing_plan_no_plan_assigned_is_an_error_value(arquivix: Arquivi
             404,
             json={
                 "statusCode": 404,
-                "code": "NO_PLAN_ASSIGNED",
+                "code": "ERROR_NO_PLAN_ASSIGNED",
                 "message": "No plan",
                 "requestId": "r1",
             },
@@ -89,7 +89,7 @@ async def test_billing_plan_no_plan_assigned_is_an_error_value(arquivix: Arquivi
     )
     data, error = await arquivix.billing.plan()
     assert data is None and error is not None
-    assert error.code == "NO_PLAN_ASSIGNED"
+    assert error.code == "ERROR_NO_PLAN_ASSIGNED"
     assert error.request_id == "r1"
 
 

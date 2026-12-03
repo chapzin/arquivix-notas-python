@@ -61,5 +61,5 @@ class Cnpj:
         self._t = transport
 
     async def lookup(self, cnpj: str) -> Result[CnpjProfile]:
-        """Registration data of a CNPJ (digits). Errors: ``CNPJ_INVALID``, ``CNPJ_LOOKUP_UNAVAILABLE``."""
+        """Registration data of a CNPJ (digits). Errors: ``ERROR_CNPJ_INVALID``, ``ERROR_CNPJ_LOOKUP_UNAVAILABLE``."""
         return await self._t.request("GET", f"/cnpj/{seg(cnpj)}")
