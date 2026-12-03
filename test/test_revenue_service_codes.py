@@ -21,6 +21,9 @@ SUMMARY = {
     "percentual_usado": 80,
     "projecao_ano": 64800,
     "faixa": "atencao",
+    "excesso": None,
+    "excesso_efeito": None,
+    "aviso_ano_anterior": None,
     "top_clientes": [{"nome": "Cliente A", "total": 32400}],
     "top_servicos": [{"codigo": "010101", "descricao": "Análise de sistemas", "total": 64800}],
 }
@@ -46,6 +49,54 @@ async def test_revenue_summary_without_year(arquivix: Arquivix) -> None:
     )
     await arquivix.companies.revenue_summary(COMPANY)
     assert "year" not in route.calls[0].request.url.params
+
+
+EFEITO = (
+    "Acima de 20% do limite: a empresa deixa de ser MEI desde 1º de janeiro "
+    "(LC 123/2006, art. 18-A, §7º, III)."
+)
+AVISO = "Em 2025 o faturamento passou do limite do MEI: a empresa pode não ser mais MEI em 2026."
+
+
+@respx.mock
+async def test_revenue_summary_mei_above_the_limit(arquivix: Arquivix) -> None:
+    body = {
+        **SUMMARY,
+        "faturado_ano": 102000,
+        "percentual_usado": 125.93,
+        "faixa": "passou",
+        "excesso": "acima_20",
+        "excesso_efeito": EFEITO,
+        "aviso_ano_anterior": AVISO,
+    }
+    respx.get(f"{BASE_URL}/v1/companies/{COMPANY}/revenue-summary").mock(
+        return_value=httpx.Response(200, json={"data": body})
+    )
+    data, error = await arquivix.companies.revenue_summary(COMPANY, year=2026)
+    assert error is None
+    assert data["excesso"] == "acima_20"
+    assert data["excesso_efeito"] == EFEITO
+    assert data["aviso_ano_anterior"] == AVISO
+
+
+@respx.mock
+async def test_revenue_summary_outside_the_mei_has_no_excess(arquivix: Arquivix) -> None:
+    body = {
+        **SUMMARY,
+        "regime": "Simples Nacional",
+        "limite_vigente": 4800000,
+        "limite_regra": "Simples Nacional: R$ 4.800.000,00 por ano",
+        "percentual_usado": 1.35,
+        "faixa": "ok",
+    }
+    respx.get(f"{BASE_URL}/v1/companies/{COMPANY}/revenue-summary").mock(
+        return_value=httpx.Response(200, json={"data": body})
+    )
+    data, _ = await arquivix.companies.revenue_summary(COMPANY)
+    assert data["regime"] == "Simples Nacional"
+    assert data["excesso"] is None
+    assert data["excesso_efeito"] is None
+    assert data["aviso_ano_anterior"] is None
 
 
 @respx.mock

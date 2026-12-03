@@ -200,6 +200,7 @@ invoice, error = await arquivix.invoices.cancel(
 summary, error = await arquivix.companies.revenue_summary(company_id, year=2026)
 # summary["faturado_ano"], summary["limite_vigente"], summary["percentual_usado"],
 # summary["faixa"] ("ok" | "atencao" | "passou" | None), summary["por_mes"] (12 months)
+# summary["excesso"] ("ate_20" | "acima_20" | None), summary["excesso_efeito"], summary["aviso_ano_anterior"] (MEI above the limit; all three null outside the MEI)
 ```
 
 Authorized NFS-e of the year by competence date. Without `year`, the current year.

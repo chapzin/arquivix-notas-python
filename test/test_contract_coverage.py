@@ -401,7 +401,7 @@ OPERATIONS = _operations()
 
 
 def test_contract_is_the_expected_version() -> None:
-    assert SPEC["info"]["version"] == "0.4.0"
+    assert SPEC["info"]["version"] == "0.5.0"
     assert len(OPERATIONS) == 138
 
 
