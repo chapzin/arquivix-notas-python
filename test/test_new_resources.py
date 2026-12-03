@@ -31,7 +31,7 @@ def _page(items: list, next_cursor: str | None = None) -> httpx.Response:
 def test_version_matches_pyproject() -> None:
     text = (Path(__file__).resolve().parent.parent / "pyproject.toml").read_text()
     assert f'version = "{VERSION}"' in text
-    assert VERSION == "0.4.0"
+    assert VERSION == "0.5.0"
 
 
 @respx.mock
@@ -692,7 +692,7 @@ def test_webhook_events_include_taker_rejected() -> None:
     from arquivix_notas import WEBHOOK_EVENTS
 
     assert "nfse.invoice.taker_rejected" in WEBHOOK_EVENTS
-    assert len(WEBHOOK_EVENTS) == 50
+    assert len(WEBHOOK_EVENTS) == 51
 
 
 @respx.mock

@@ -1,7 +1,4 @@
-"""Preview: ``GET /service-codes/suggest`` is not in the published contract yet.
-
-The shape follows the API code and may change before it is published.
-"""
+"""Service code suggestion (``GET /service-codes/suggest``)."""
 
 from __future__ import annotations
 

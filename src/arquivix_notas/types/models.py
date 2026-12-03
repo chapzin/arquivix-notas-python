@@ -585,7 +585,7 @@ class CreateWebhookConfig(TypedDict):
     # HTTPS (or HTTP) address that receives the events.
     url: str
     # Events this endpoint receives.
-    events: List[Literal["nfse.invoice.authorized", "nfse.invoice.rejected", "nfse.invoice.failed", "nfse.invoice.reconciliation_required", "nfse.invoice.manual_review", "nfse.invoice.documents_ready", "nfse.invoice.email_sent", "nfse.invoice.email_failed", "nfse.invoice.fiscal_discrepancy", "nfse.invoice.cancelled", "nfse.invoice.cancellation_rejected", "nfse.invoice.taker_rejected", "nfe.document.authorized", "nfe.document.rejected", "nfe.document.denied", "nfe.document.failed", "nfe.document.reconciliation_required", "nfe.document.manual_review", "nfe.document.documents_ready", "nfe.document.email_sent", "nfe.document.email_failed", "nfe.document.cancelled", "nfe.document.cancellation_rejected", "nfe.document.corrected", "nfe.inutilization.completed", "nfe.inutilization.rejected", "nfce.document.authorized", "nfce.document.rejected", "nfce.document.denied", "nfce.document.failed", "nfce.document.reconciliation_required", "nfce.document.manual_review", "nfce.document.documents_ready", "nfce.document.email_sent", "nfce.document.email_failed", "nfce.document.cancelled", "nfce.document.cancellation_rejected", "nfce.inutilization.completed", "nfce.inutilization.rejected", "nfce.contingency.deadline_near", "nfe.contingency.entered", "nfe.contingency.exited", "cte.document.authorized", "cte.document.rejected", "cte.document.denied", "cte.document.reconciliation_required", "cte.document.manual_review", "cte.document.cancelled", "cte.document.cancellation_rejected", "cte.document.corrected"]]
+    events: List[Literal["nfse.invoice.authorized", "nfse.invoice.rejected", "nfse.invoice.failed", "nfse.invoice.reconciliation_required", "nfse.invoice.manual_review", "nfse.invoice.documents_ready", "nfse.invoice.email_sent", "nfse.invoice.email_failed", "nfse.invoice.fiscal_discrepancy", "nfse.invoice.cancelled", "nfse.invoice.cancellation_rejected", "nfse.invoice.taker_rejected", "nfe.document.authorized", "nfe.document.rejected", "nfe.document.denied", "nfe.document.failed", "nfe.document.reconciliation_required", "nfe.document.manual_review", "nfe.document.documents_ready", "nfe.document.email_sent", "nfe.document.email_failed", "nfe.document.cancelled", "nfe.document.cancellation_rejected", "nfe.document.corrected", "nfe.inutilization.completed", "nfe.inutilization.rejected", "nfce.document.authorized", "nfce.document.rejected", "nfce.document.denied", "nfce.document.failed", "nfce.document.reconciliation_required", "nfce.document.manual_review", "nfce.document.documents_ready", "nfce.document.email_sent", "nfce.document.email_failed", "nfce.document.cancelled", "nfce.document.cancellation_rejected", "nfce.inutilization.completed", "nfce.inutilization.rejected", "nfce.contingency.deadline_near", "nfe.contingency.entered", "nfe.contingency.exited", "cte.document.authorized", "cte.document.rejected", "cte.document.denied", "cte.document.reconciliation_required", "cte.document.manual_review", "cte.document.cancelled", "cte.document.cancellation_rejected", "cte.document.corrected", "nfse.invoice.viewed"]]
 
 
 class CreditBalance(TypedDict):
@@ -897,9 +897,29 @@ class EmailOptions(TypedDict, total=False):
     send: bool
 
 
+class EmailPreferences(TypedDict):
+    # The monthly DAS-MEI reminder (from day 15, for accounts with an active MEI company, with the
+    # PGMEI link). Turned off by the link in the e-mail or here.
+    dasMeiReminder: bool
+
+
 class EmitImport(TypedDict, total=False):
     # Email each issued invoice to the customer. Only rows that have a customer email are sent.
     sendEmail: bool
+
+
+class ExplainedError(TypedDict):
+    # Sefin rule (E0206) or Arquivix Notas code
+    codigo: str
+    # What happened and what to do, in plain Portuguese
+    mensagem_leiga: str
+    # The field to fix, such as `tomador.cpf`
+    campo: Optional[str]
+    acao: Literal["corrigir_campo", "tentar_depois", "falar_com_contador", "cadastrar_na_prefeitura"]
+    # False for a code we do not know yet: the text then asks to show the original message to the
+    # accountant
+    reconhecido: bool
+    mensagem_original: Optional[str]
 
 
 class _FiscalProfileRequired(TypedDict):
@@ -1278,6 +1298,12 @@ class Invoice(_InvoiceRequired, total=False):
     discount: float
     # Whether the e-mail to the customer was requested.
     emailSnapshot: InvoiceEmailSnapshot
+    # The last error in plain Portuguese, with the field to fix and the action (NFS-e). Null when
+    # the invoice has no error.
+    explainedError: Optional[ExplainedError]
+    # When the issuer marked the note as paid. Set by hand (POST /v1/invoices/{id}/paid); there is
+    # no automatic reconciliation of the Pix
+    paidAt: Optional[str]
     # What the national portal reported after authorization (customer rejected the invoice, or the
     # portal blocked it).
     portalFlag: Optional[Literal["taker_rejected", "blocked"]]
@@ -1285,6 +1311,9 @@ class Invoice(_InvoiceRequired, total=False):
     # On a substitute: the invoice it replaces.
     substitutesInvoiceId: Optional[str]
     substitutionDescription: Optional[str]
+    # When the customer first opened the public link of the note (link previews, scanners and
+    # prefetch are ignored)
+    viewedAt: Optional[str]
 
 
 class InvoiceBatch(TypedDict):
@@ -1379,6 +1408,9 @@ class InvoiceCalculation(TypedDict):
     calculation: Optional[CalculationMetadata]
     warnings: List[FiscalWarning]
     pendingFields: List[PendingField]
+    # What the Sefin may refuse, in plain Portuguese, with the field and what to do. Warnings
+    # only: they never block the calculation or the issue.
+    pendencias: List[Pendency]
     blocking: Optional[Blocking]
     trace: List[CalculationTrace]
 
@@ -1436,6 +1468,16 @@ class InvoiceOptions(TypedDict, total=False):
 
 
 InvoiceOverview = TypedDict("InvoiceOverview", {"counts": "OverviewCounts", "dailyActivity": "List[OverviewDay]", "from": "str", "period": "Literal[\"7d\", \"30d\"]", "recentInvoices": "List[Union[Invoice, OverviewNfeItem]]", "timezone": "str", "to": "str"}, total=True)
+
+class InvoicePix(TypedDict):
+    invoiceId: str
+    # Static Pix BR Code (EMV) of the net amount of the note, with `NFSe<number>` as reference.
+    # Null when the company has no Pix key, the note is not authorized or it is already marked
+    # paid.
+    copiaECola: Optional[str]
+    # Amount inside the code, in reais: the net receivable of the note (after withheld taxes).
+    amount: Optional[float]
+
 
 class InvoiceReviewResultResultsItemVariant0(TypedDict):
     id: str
@@ -2160,6 +2202,10 @@ class OverviewCounts(TypedDict):
     rejected: float
     # Queued and processing notes of every type.
     processing: float
+    # Authorized NFS-e whose public link the customer already opened (`viewedAt`).
+    viewed: float
+    # Authorized NFS-e marked paid by hand (`paidAt`); nothing is reconciled automatically.
+    paid: float
 
 
 class OverviewDay(TypedDict):
@@ -2196,6 +2242,12 @@ class PackageSummary(TypedDict):
     companyTaxId: str
 
 
+class Pendency(TypedDict):
+    campo: str
+    mensagem: str
+    sugestao: str
+
+
 class PendingField(TypedDict):
     field: str
     reason: str
@@ -2204,6 +2256,21 @@ class PendingField(TypedDict):
 class PisCofinsRegime(TypedDict):
     regime: Literal["CUMULATIVE", "NON_CUMULATIVE"]
     cst: str
+
+
+class PixKey(TypedDict):
+    type: Literal["cpf", "cnpj", "email", "phone", "random"]
+    # The key as saved. A CPF (`***.982.247-**`) and a phone (`+5585*****5678`) come masked.
+    key: str
+    # The key is not the CNPJ of the company and whoever set it declared it belongs to the company
+    # or its owner.
+    declaredByOwner: bool
+    # The key is the CNPJ of the company itself.
+    matchesCompanyTaxId: bool
+    # In Portuguese, when the key is not the CNPJ of the company: the payer sees the name of the
+    # key holder.
+    warning: Optional[str]
+    updatedAt: str
 
 
 class Plan(TypedDict):
@@ -2537,6 +2604,30 @@ class SendAccountantPackage(TypedDict):
     month: str
 
 
+class ServiceCodeSuggestionCandidatosItem(TypedDict):
+    # National service code, 6 digits.
+    cTribNac: str
+    # Subitem of the LC 116/2003 list.
+    item_lc116: str
+    # Official description.
+    descricao: str
+    # Why the code was suggested.
+    motivo: str
+    confianca: Literal["alta", "media", "baixa"]
+
+
+class ServiceCodeSuggestionAviso_mei(TypedDict):
+    ocupacao: str
+    mensagem: str
+    # Legal source of the warning.
+    fonte: str
+
+
+class ServiceCodeSuggestion(TypedDict):
+    candidatos: List[ServiceCodeSuggestionCandidatosItem]
+    aviso_mei: Optional[ServiceCodeSuggestionAviso_mei]
+
+
 class ServiceFavorite(TypedDict):
     id: str
     tenantId: str
@@ -2628,6 +2719,19 @@ class SetDpsSequence(TypedDict):
     # The number of the last DPS the company already issued in this series (see the DPS number in
     # the last note, PDF or XML). The next note uses the following number.
     lastNumber: int
+
+
+class _SetPixKeyRequired(TypedDict):
+    type: Literal["cpf", "cnpj", "email", "phone", "random"]
+    # The key. CPF and CNPJ with or without punctuation, e-mail, phone with area code (+55 is
+    # added) or the random key (UUID).
+    key: str
+
+
+class SetPixKey(_SetPixKeyRequired, total=False):
+    # Required (true) when the key is not the CNPJ of the company: you declare it belongs to the
+    # company or its owner.
+    declaredByOwner: bool
 
 
 class _SubstituteInvoiceRequired(TypedDict):
@@ -2735,6 +2839,11 @@ class UpdateCustomer(TypedDict, total=False):
     name: str
     # State registration (IE). Send null to remove.
     stateRegistration: Optional[str]
+
+
+class UpdateEmailPreferences(TypedDict):
+    # The monthly DAS-MEI reminder (from day 15, for accounts with an active MEI company).
+    dasMeiReminder: bool
 
 
 class UpdateImportRow(TypedDict, total=False):
@@ -2883,5 +2992,5 @@ class WithholdingRates(TypedDict, total=False):
 
 
 
-WebhookEventType = Literal["nfse.invoice.authorized", "nfse.invoice.rejected", "nfse.invoice.failed", "nfse.invoice.reconciliation_required", "nfse.invoice.manual_review", "nfse.invoice.documents_ready", "nfse.invoice.email_sent", "nfse.invoice.email_failed", "nfse.invoice.fiscal_discrepancy", "nfse.invoice.cancelled", "nfse.invoice.cancellation_rejected", "nfse.invoice.taker_rejected", "nfe.document.authorized", "nfe.document.rejected", "nfe.document.denied", "nfe.document.failed", "nfe.document.reconciliation_required", "nfe.document.manual_review", "nfe.document.documents_ready", "nfe.document.email_sent", "nfe.document.email_failed", "nfe.document.cancelled", "nfe.document.cancellation_rejected", "nfe.document.corrected", "nfe.inutilization.completed", "nfe.inutilization.rejected", "nfce.document.authorized", "nfce.document.rejected", "nfce.document.denied", "nfce.document.failed", "nfce.document.reconciliation_required", "nfce.document.manual_review", "nfce.document.documents_ready", "nfce.document.email_sent", "nfce.document.email_failed", "nfce.document.cancelled", "nfce.document.cancellation_rejected", "nfce.inutilization.completed", "nfce.inutilization.rejected", "nfce.contingency.deadline_near", "nfe.contingency.entered", "nfe.contingency.exited", "cte.document.authorized", "cte.document.rejected", "cte.document.denied", "cte.document.reconciliation_required", "cte.document.manual_review", "cte.document.cancelled", "cte.document.cancellation_rejected", "cte.document.corrected"]
+WebhookEventType = Literal["nfse.invoice.authorized", "nfse.invoice.rejected", "nfse.invoice.failed", "nfse.invoice.reconciliation_required", "nfse.invoice.manual_review", "nfse.invoice.documents_ready", "nfse.invoice.email_sent", "nfse.invoice.email_failed", "nfse.invoice.fiscal_discrepancy", "nfse.invoice.cancelled", "nfse.invoice.cancellation_rejected", "nfse.invoice.taker_rejected", "nfe.document.authorized", "nfe.document.rejected", "nfe.document.denied", "nfe.document.failed", "nfe.document.reconciliation_required", "nfe.document.manual_review", "nfe.document.documents_ready", "nfe.document.email_sent", "nfe.document.email_failed", "nfe.document.cancelled", "nfe.document.cancellation_rejected", "nfe.document.corrected", "nfe.inutilization.completed", "nfe.inutilization.rejected", "nfce.document.authorized", "nfce.document.rejected", "nfce.document.denied", "nfce.document.failed", "nfce.document.reconciliation_required", "nfce.document.manual_review", "nfce.document.documents_ready", "nfce.document.email_sent", "nfce.document.email_failed", "nfce.document.cancelled", "nfce.document.cancellation_rejected", "nfce.inutilization.completed", "nfce.inutilization.rejected", "nfce.contingency.deadline_near", "nfe.contingency.entered", "nfe.contingency.exited", "cte.document.authorized", "cte.document.rejected", "cte.document.denied", "cte.document.reconciliation_required", "cte.document.manual_review", "cte.document.cancelled", "cte.document.cancellation_rejected", "cte.document.corrected", "nfse.invoice.viewed"]
 WebhookTestResult = Union[WebhookTestResultVariant0, WebhookTestResultVariant1]

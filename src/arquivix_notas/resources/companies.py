@@ -14,6 +14,7 @@ from ..types.company import (
     NfeSettingsUpdateParams,
     RevenueSummary,
 )
+from ..types.receivables import PixKey, PixKeySetParams
 
 
 def _query(limit: Optional[int], cursor: Optional[str]) -> Dict[str, Any]:
@@ -62,6 +63,21 @@ class Companies:
         return await self._t.request(
             "GET", f"/companies/{seg(company_id)}/revenue-summary", query={"year": year}
         )
+
+    async def get_pix_key(self, company_id: str) -> Result[Optional[PixKey]]:
+        """Pix key of the company, or ``None`` when it has none."""
+        return await self._t.request("GET", f"/companies/{seg(company_id)}/pix-key")
+
+    async def set_pix_key(self, company_id: str, params: PixKeySetParams) -> Result[PixKey]:
+        """Saves the key printed on the notes as a static Pix (no automatic reconciliation).
+
+        A key that is not the CNPJ of the company needs ``declaredByOwner: True``.
+        """
+        return await self._t.request("PUT", f"/companies/{seg(company_id)}/pix-key", json=params)
+
+    async def delete_pix_key(self, company_id: str) -> Result[None]:
+        """Removes the Pix key; the notes stop carrying the Pix code."""
+        return await self._t.request("DELETE", f"/companies/{seg(company_id)}/pix-key")
 
     async def get_nfe_settings(
         self, company_id: str, *, check: Optional[Literal["sefaz"]] = None

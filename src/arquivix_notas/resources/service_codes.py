@@ -1,7 +1,4 @@
-"""Preview: ``GET /service-codes/suggest`` is not in the published contract yet.
-
-Until it is, the API may answer ``404``.
-"""
+"""National service code (cTribNac) suggestions."""
 
 from __future__ import annotations
 

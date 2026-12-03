@@ -36,6 +36,7 @@ from ..types.nfe import (
     NfeType,
     NfeValidation,
 )
+from ..types.receivables import InvoicePix
 
 
 class Invoices:
@@ -250,6 +251,18 @@ class Invoices:
         return await self._t.request(
             "POST", f"/invoices/{seg(invoice_id)}/corrections", json=params
         )
+
+    async def pix(self, invoice_id: str) -> Result[InvoicePix]:
+        """Static Pix of the net amount of an authorized note (key of the company, no reconciliation)."""
+        return await self._t.request("GET", f"/invoices/{seg(invoice_id)}/pix")
+
+    async def mark_paid(self, invoice_id: str) -> Result[Invoice]:
+        """Marks the note paid by hand (``paidAt``); nothing is reconciled automatically."""
+        return await self._t.request("POST", f"/invoices/{seg(invoice_id)}/paid")
+
+    async def unmark_paid(self, invoice_id: str) -> Result[Invoice]:
+        """Undoes :meth:`mark_paid` (``paidAt`` back to ``None``)."""
+        return await self._t.request("DELETE", f"/invoices/{seg(invoice_id)}/paid")
 
     async def discard(self, invoice_id: str) -> Result[Nfe]:
         """Give up a rejected NF-e or NFC-e."""

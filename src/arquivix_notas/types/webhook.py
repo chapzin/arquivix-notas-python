@@ -65,6 +65,7 @@ WEBHOOK_EVENTS = (
     "cte.document.cancelled",
     "cte.document.cancellation_rejected",
     "cte.document.corrected",
+    "nfse.invoice.viewed",
 )
 
 WebhookEvent = models.WebhookEventType

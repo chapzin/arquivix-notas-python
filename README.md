@@ -8,9 +8,9 @@
 - **Safe retries.** Issuing an invoice and sending an email accept an idempotency key.
 - **Webhook signature check** in constant time.
 
-Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.4.0) is <https://notas.arquivix.com/openapi.json>; a copy lives in [`spec/openapi.json`](spec/openapi.json) and a test checks that every one of its 129 operations has an SDK method.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 0.4.0) is <https://notas.arquivix.com/openapi.json>; a copy lives in [`spec/openapi.json`](spec/openapi.json) and a test checks that every one of its 138 operations has an SDK method.
 
 ## Install
 
@@ -216,13 +216,29 @@ gaps, _ = await arquivix.invoices.number_gaps("nfe", company_id=company_id)
 ready, _ = await arquivix.cte.readiness(company_id)
 ```
 
-## Suggest a service code (preview)
+## Suggest a service code
 
-`service_codes.suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+`service_codes.suggest` (`GET /service-codes/suggest`) suggests national service codes (cTribNac) for a description in everyday words.
 
 ```python
 data, _ = await arquivix.service_codes.suggest("criação de sites", company_id=company_id)
 # data["candidatos"][0]["cTribNac"], ["descricao"], ["confianca"]; data["aviso_mei"] for a MEI company
+```
+
+## Receive by Pix
+
+Save the company Pix key once: every authorized note then carries a static Pix (BR Code) of its net amount. The Pix is static, by the company key: there is no automatic reconciliation, and a note is marked paid by hand. A key that is not the company CNPJ needs `declaredByOwner: true`.
+
+```python
+key, error = await arquivix.companies.set_pix_key(company_id, {"type": "cnpj", "key": "12345678000195"})
+pix, error = await arquivix.invoices.pix(invoice_id)  # pix["copiaECola"], pix["amount"]
+await arquivix.invoices.mark_paid(invoice_id)  # paidAt; unmark_paid undoes it
+```
+
+## E-mail preferences
+
+```python
+await arquivix.email_preferences.update({"dasMeiReminder": False})
 ```
 
 ## Look up a CNPJ, customers and favorite services
@@ -334,7 +350,7 @@ Every contract operation (`operationId`) has a method; `test/test_contract_cover
 
 | Namespace | Operations |
 | --- | --- |
-| `arquivix.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings` |
+| `arquivix.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key` |
 | `arquivix.certificates` | `upload`, `list`, `remove`, `procurador` |
 | `arquivix.dps_sequence` | `get`, `set`, `check`, `confirm` |
 | `arquivix.fiscal_profiles` | `list`, `upsert`, `approve` |
@@ -342,7 +358,7 @@ Every contract operation (`operationId`) has a method; `test/test_contract_cover
 | `arquivix.service_favorites` | `list`, `create`, `remove` |
 | `arquivix.accountant_package` | `get`, `update`, `send`, `list_sends` |
 | `arquivix.invoice_package` | `summary`, `download` |
-| `arquivix.invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml` |
+| `arquivix.invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid` |
 | `arquivix.cte` | `create`, `list`, `iterate`, `get`, `events`, `readiness`, `resubmit`, `sync`, `cancel`, `correct`, `discard`, `pdf`, `xml`, `event_xml` |
 | `arquivix.schedules` | `list`, `iterate`, `get`, `update`, `pause`, `resume`, `cancel`, `list_runs`, `iterate_runs` |
 | `arquivix.imports` | `start`, `list`, `get`, `emit`, `list_rows`, `iterate_rows`, `update_row`, `discard`, `download_template`, `download_errors` |
@@ -357,7 +373,8 @@ Every contract operation (`operationId`) has a method; `test/test_contract_cover
 | `arquivix.fiscal_portal` | `status` |
 | `arquivix.plans` | `list`, `get`, `quote` (public price catalog, not in the contract) |
 | `arquivix.health` | `live`, `ready` |
-| `arquivix.service_codes` | `suggest` (preview, outside the contract for now) |
+| `arquivix.service_codes` | `suggest` |
+| `arquivix.email_preferences` | `get`, `update` |
 
 Plans are `free`, `solo`, `equipe`, `empresa` and `escala`: treat the slug as an open string and read the allowances from the plan. `credits.balance()` returns `balance` (plan notes left plus loose notes), `planRemaining` and `avulsoBalance`; buying notes is done in the dashboard (`credits.preview_purchase(units)` only prices it).
 

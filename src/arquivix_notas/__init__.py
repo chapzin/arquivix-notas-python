@@ -120,11 +120,27 @@ from .types import (
     WebhookWithSecret,
     models,
 )
+from .types.receivables import (
+    EmailPreferences,
+    EmailPreferencesUpdateParams,
+    ExplainedError,
+    InvoicePix,
+    Pendency,
+    PixKey,
+    PixKeySetParams,
+)
 from .webhooks import ArquivixWebhooks
 
 __version__ = VERSION
 
 __all__ = [
+    "EmailPreferences",
+    "EmailPreferencesUpdateParams",
+    "ExplainedError",
+    "InvoicePix",
+    "Pendency",
+    "PixKey",
+    "PixKeySetParams",
     "AccountantSend",
     "AccountantSendParams",
     "AccountantSendResult",

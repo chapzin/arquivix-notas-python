@@ -282,6 +282,24 @@ CASES: Dict[str, Tuple[Call, Dict[str, str]]] = {
         lambda c: c.companies.update_nfe_settings("c_1", {}),
         {"id": "c_1"},
     ),
+    "companies_getPixKey": (lambda c: c.companies.get_pix_key("c_1"), {"id": "c_1"}),
+    "companies_setPixKey": (
+        lambda c: c.companies.set_pix_key("c_1", {"type": "cnpj", "key": "12345678000195"}),
+        {"id": "c_1"},
+    ),
+    "companies_deletePixKey": (lambda c: c.companies.delete_pix_key("c_1"), {"id": "c_1"}),
+    "emailPreferences_get": (lambda c: c.email_preferences.get(), {}),
+    "emailPreferences_update": (
+        lambda c: c.email_preferences.update({"dasMeiReminder": False}),
+        {},
+    ),
+    "invoices_getPix": (lambda c: c.invoices.pix("i_1"), {"id": "i_1"}),
+    "invoices_markPaid": (lambda c: c.invoices.mark_paid("i_1"), {"id": "i_1"}),
+    "invoices_unmarkPaid": (lambda c: c.invoices.unmark_paid("i_1"), {"id": "i_1"}),
+    "serviceCodes_suggest": (
+        lambda c: c.service_codes.suggest("criação de sites", company_id="c_1"),
+        {},
+    ),
     "companies_revenueSummary": (
         lambda c: c.companies.revenue_summary("c_1", year=2026),
         {"id": "c_1"},
@@ -384,7 +402,7 @@ OPERATIONS = _operations()
 
 def test_contract_is_the_expected_version() -> None:
     assert SPEC["info"]["version"] == "0.4.0"
-    assert len(OPERATIONS) == 129
+    assert len(OPERATIONS) == 138
 
 
 def test_every_operation_has_a_case_and_no_case_is_stale() -> None:

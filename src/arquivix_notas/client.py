@@ -18,6 +18,7 @@ from .resources import (
     CteResource,
     Customers,
     DpsSequences,
+    EmailPreferences,
     FiscalPortal,
     FiscalProfiles,
     Health,
@@ -97,6 +98,7 @@ class Arquivix:
         self.cte = CteResource(t)
         self.customers = Customers(t)
         self.dps_sequence = DpsSequences(t)
+        self.email_preferences = EmailPreferences(t)
         self.fiscal_portal = FiscalPortal(t)
         self.fiscal_profiles = FiscalProfiles(t)
         self.health = Health(t)
@@ -108,7 +110,6 @@ class Arquivix:
         self.invoices = Invoices(t)
         self.plans = Plans(t)
         self.schedules = Schedules(t)
-        # Preview: the route is not in the published contract yet.
         self.service_codes = ServiceCodes(t)
         self.service_favorites = ServiceFavorites(t)
         self.service_tax_profiles = ServiceTaxProfiles(t)
