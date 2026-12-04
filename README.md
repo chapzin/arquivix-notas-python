@@ -242,6 +242,16 @@ pix, error = await arquivix.invoices.pix(invoice_id)  # pix["copiaECola"], pix["
 await arquivix.invoices.mark_paid(invoice_id)  # paidAt; unmark_paid undoes it
 ```
 
+When the amount the customer pays is in doubt, the note goes without a Pix and `pix["unavailable"]` says why (`code`, `message`). Each NFS-e may carry a due date and its own reminder (`reminder: None` follows the company setting; `dueDate: None` removes the date), and the list filters what is still to receive:
+
+```python
+note, error = await arquivix.invoices.set_payment_terms(
+    invoice_id, {"dueDate": "2026-12-20", "reminder": True}
+)  # errors 409 ERROR_INVOICE_NOT_PAYABLE, 422 ERROR_PAYMENT_DUE_DATE_INVALID
+page, error = await arquivix.invoices.list(payment="receivable")  # also "viewed" and "paid"
+# overview counts["receivable"]: authorized NFS-e not marked paid yet
+```
+
 ## E-mail preferences
 
 ```python
@@ -398,7 +408,7 @@ Every contract operation (`operationId`) has a method; `test/test_contract_cover
 | `arquivix.service_favorites` | `list`, `create`, `remove` |
 | `arquivix.accountant_package` | `get`, `update`, `send`, `list_sends` |
 | `arquivix.invoice_package` | `summary`, `download` |
-| `arquivix.invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid` |
+| `arquivix.invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `set_payment_terms`, `mark_paid`, `unmark_paid` |
 | `arquivix.cte` | `create`, `list`, `iterate`, `get`, `events`, `readiness`, `resubmit`, `sync`, `cancel`, `correct`, `discard`, `pdf`, `xml`, `event_xml` |
 | `arquivix.schedules` | `list`, `iterate`, `get`, `update`, `pause`, `resume`, `cancel`, `list_runs`, `iterate_runs` |
 | `arquivix.imports` | `start`, `list`, `get`, `emit`, `list_rows`, `iterate_rows`, `update_row`, `discard`, `download_template`, `download_errors` |

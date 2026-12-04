@@ -1,14 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-04)
+
+Follows the public API contract of `spec/openapi.json` (147 operations; `info.version` 0.7.0).
 
 ### Added
 
+- Due date and reminder per NFS-e: `invoices.set_payment_terms(id, {"dueDate", "reminder"})` (`PUT /invoices/{id}/payment-terms`), type `PaymentTermsParams`; both keys required, `None` removes the date or follows the company reminder. Errors `409 ERROR_INVOICE_NOT_PAYABLE` and `422 ERROR_PAYMENT_DUE_DATE_INVALID`. `Invoice` carries `paymentDueDate` and `paymentReminder`.
+- `invoices.list|iterate` take `payment` (`receivable`, `viewed`, `paid`; type `InvoicePaymentFilter`); `OverviewCounts.receivable`.
+- `InvoicePix.unavailable` (`InvoicePixUnavailable` `{code, message}` or None): why a note goes without a Pix when the amount is in doubt.
+- Service tax profiles carry the INSS withholding of the Simples Nacional Anexo IV (`inssWithholding`, `inssWithholdingService`, `inssWithholdingWaiver`); `Applicability.inssWithholding`.
 - `RevenueSummary.proximo_das` (type `RevenueSummaryProximo_das`): the next DAS-MEI of a MEI (`vencimento` YYYY-MM-DD, `competencia` YYYY-MM, `adiado_por` `sábado` | `domingo` | `feriado nacional` | None). Always present; None outside the MEI.
 
 ### Changed
 
-- The vendored contract follows the API again (`info.version` 0.6.0, 146 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `spec/CHANGELOG.md` and `spec/README.md` were added.
+- The vendored contract follows the API again (`info.version` 0.7.0, 147 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `spec/CHANGELOG.md` and `spec/README.md` were added.
 
 ## 0.6.0 (2026-12-03)
 

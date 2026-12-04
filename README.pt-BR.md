@@ -76,7 +76,17 @@ Cadastre a chave Pix da empresa uma vez: toda nota autorizada passa a levar um P
 ```python
 key, error = await arquivix.companies.set_pix_key(empresa_id, {"type": "cnpj", "key": "12345678000195"})
 pix, error = await arquivix.invoices.pix(nota_id)  # pix["copiaECola"], pix["amount"]
-await arquivix.invoices.mark_paid(nota_id)  # paidAt; unmark_paid undoes it
+await arquivix.invoices.mark_paid(nota_id)  # paidAt; unmark_paid desfaz
+```
+
+Quando o valor que o tomador paga está em dúvida, a nota vai sem Pix e `pix["unavailable"]` diz por quê (`code`, `message`). Cada NFS-e pode ter vencimento e lembrete próprio (`reminder: None` segue a configuração da empresa; `dueDate: None` tira a data), e a lista filtra o que falta receber:
+
+```python
+nota, error = await arquivix.invoices.set_payment_terms(
+    nota_id, {"dueDate": "2026-12-20", "reminder": True}
+)  # erros 409 ERROR_INVOICE_NOT_PAYABLE, 422 ERROR_PAYMENT_DUE_DATE_INVALID
+pagina, error = await arquivix.invoices.list(payment="receivable")  # também "viewed" e "paid"
+# no overview, counts["receivable"]: NFS-e autorizadas ainda não marcadas como pagas
 ```
 
 ## Preferências de e-mail
