@@ -27,6 +27,7 @@ from .resources import (
     Imports,
     IntegrationConnections,
     IntegrationOperations,
+    IntegrationPayments,
     Integrations,
     InvoicePackage,
     Invoices,
@@ -111,6 +112,7 @@ class Arquivix:
         self.imports = Imports(t)
         self.integration_connections = IntegrationConnections(t)
         self.integration_operations = IntegrationOperations(t)
+        self.integration_payments = IntegrationPayments(t)
         self.integrations = Integrations(t)
         self.invoice_package = InvoicePackage(t)
         self.invoices = Invoices(t)

@@ -196,6 +196,18 @@ CASES: Dict[str, Tuple[Call, Dict[str, str]]] = {
         lambda c: c.integration_operations.complete_customer("o_1", {"taxId": "1"}),
         {"id": "o_1"},
     ),
+    "integrationConnections_update": (
+        lambda c: c.integration_connections.update("k_1", {"issueOnPayment": False}),
+        {"id": "k_1"},
+    ),
+    "integrationOperations_matchPayment": (
+        lambda c: c.integration_operations.match_payment("o_1", {"invoiceId": "i_1"}),
+        {"id": "o_1"},
+    ),
+    "integrationPayments_listUnmatched": (
+        lambda c: c.integration_payments.list_unmatched(environment="test", limit=10),
+        {},
+    ),
     "integrationOperations_retry": (
         lambda c: c.integration_operations.retry("o_1"),
         {"id": "o_1"},
@@ -425,8 +437,8 @@ OPERATIONS = _operations()
 
 
 def test_contract_is_the_expected_version() -> None:
-    assert SPEC["info"]["version"] == "0.7.0"
-    assert len(OPERATIONS) == 147
+    assert SPEC["info"]["version"] == "0.8.0"
+    assert len(OPERATIONS) == 150
 
 
 def test_every_operation_has_a_case_and_no_case_is_stale() -> None:

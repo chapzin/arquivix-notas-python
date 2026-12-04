@@ -41,3 +41,7 @@ IntegrationEvent = models.IntegrationEvent
 IntegrationOperation = models.IntegrationOperation
 IntegrationOperationRetry = models.IntegrationOperationRetry
 IntegrationCompleteCustomerParams = models.CompleteCustomer
+IntegrationConnectionUpdateParams = models.UpdateConnection
+IntegrationPaymentCandidate = models.IntegrationPaymentCandidate
+IntegrationUnmatchedPayment = models.IntegrationUnmatchedPayment
+IntegrationMatchPaymentParams = models.MatchPayment

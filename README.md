@@ -270,6 +270,21 @@ reminder, error = await arquivix.companies.set_payment_reminder(
 # errors ERROR_PAYMENT_REMINDER_DAYS_INVALID and ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID
 ```
 
+## Payment marks the invoice as paid
+
+A payment platform connection chooses what a paid sale does with `issueOnPayment`: `false` (the default for a new connection) marks as paid the authorized NFS-e already issued, found by the reference the platform sends or by the customer CPF/CNPJ and amount, and never issues; `true` issues an invoice per paid sale. Issuing on payment works in Test only for now; in Production it is coming soon (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). A refund or dispute undoes the mark. `credentialHints` shows the last 4 characters of each secret you gave; a secret is never returned whole. Payments that marked no invoice (`paymentMatch` `ambiguous`, with `candidates`, or `unmatched`) wait for you to say which invoice they are for:
+
+```python
+connection, error = await arquivix.integration_connections.update(
+    connection_id, {"issueOnPayment": False}
+)  # connection["credentialHints"]; create also takes "issueOnPayment"
+unmatched, error = await arquivix.integration_payments.list_unmatched(environment="test")
+operation, error = await arquivix.integration_operations.match_payment(
+    unmatched[0]["id"], {"invoiceId": unmatched[0]["candidates"][0]["invoiceId"]}
+)  # paymentMatch "matched", paidInvoiceId; 409 ERROR_PAYMENT_NOT_PENDING,
+# ERROR_PAYMENT_INVOICE_INVALID, ERROR_PAYMENT_INVOICE_ALREADY_PAID
+```
+
 ## External invoices (read only)
 
 NFS-e the company issued outside Arquivix Notas, or received as taker, imported read only from the national portal. They never use credits; cancelling or replacing one answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
@@ -415,8 +430,9 @@ Every contract operation (`operationId`) has a method; `test/test_contract_cover
 | `arquivix.customers` | `search`, `iterate`, `get`, `update`, `remove` |
 | `arquivix.cnpj` | `lookup` |
 | `arquivix.integrations` | `list_providers` |
-| `arquivix.integration_connections` | `create`, `list`, `get`, `validate`, `update_credentials`, `activate`, `pause`, `disconnect`, `list_rules`, `replace_rules`, `list_events`, `list_operations` |
-| `arquivix.integration_operations` | `list_pending`, `get`, `resolve`, `ignore`, `complete_customer`, `retry` |
+| `arquivix.integration_connections` | `create`, `list`, `get`, `update`, `validate`, `update_credentials`, `activate`, `pause`, `disconnect`, `list_rules`, `replace_rules`, `list_events`, `list_operations` |
+| `arquivix.integration_operations` | `list_pending`, `get`, `resolve`, `ignore`, `complete_customer`, `retry`, `match_payment` |
+| `arquivix.integration_payments` | `list_unmatched` |
 | `arquivix.webhooks` | `create`, `remove`, `test`, `list`, `iterate`, `.deliveries.list`, `.deliveries.iterate`, `.deliveries.stats`, `.deliveries.retry` |
 | `arquivix.credits` | `balance`, `plans`, `history`, `iterate_history`, `preview_purchase` |
 | `arquivix.billing` | `plan`, `usage` |

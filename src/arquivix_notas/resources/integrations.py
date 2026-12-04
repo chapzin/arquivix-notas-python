@@ -15,13 +15,16 @@ from ..types.customer import (
     IntegrationConnection,
     IntegrationConnectionCreated,
     IntegrationConnectionCreateParams,
+    IntegrationConnectionUpdateParams,
     IntegrationCredentialsUpdateParams,
     IntegrationEvent,
+    IntegrationMatchPaymentParams,
     IntegrationOperation,
     IntegrationOperationRetry,
     IntegrationProvider,
     IntegrationRule,
     IntegrationRulesParams,
+    IntegrationUnmatchedPayment,
 )
 
 
@@ -49,6 +52,16 @@ class IntegrationConnections:
 
     async def get(self, connection_id: str) -> Result[IntegrationConnection]:
         return await self._t.request("GET", f"/integrations/connections/{seg(connection_id)}")
+
+    async def update(
+        self, connection_id: str, params: IntegrationConnectionUpdateParams
+    ) -> Result[IntegrationConnection]:
+        """``issueOnPayment`` False: a payment marks as paid the invoice already issued (never
+        issues). True: each paid sale issues an invoice; in live it answers 409
+        ``ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`` (coming soon)."""
+        return await self._t.request(
+            "PATCH", f"/integrations/connections/{seg(connection_id)}", json=params
+        )
 
     async def validate(self, connection_id: str) -> Result[IntegrationConnection]:
         """Check the credentials and identify the external account."""
@@ -157,6 +170,34 @@ class IntegrationOperations:
             "POST", f"/integrations/operations/{seg(operation_id)}/ignore", json=params
         )
 
+    async def match_payment(
+        self, operation_id: str, params: IntegrationMatchPaymentParams
+    ) -> Result[IntegrationOperation]:
+        """Say which invoice an ``ambiguous`` or ``unmatched`` payment is for and mark it paid."""
+        return await self._t.request(
+            "POST", f"/integrations/operations/{seg(operation_id)}/match", json=params
+        )
+
     async def retry(self, operation_id: str) -> Result[IntegrationOperationRetry]:
-        """Try to issue the invoice of an operation again."""
+        """Try to issue the invoice of an operation again (a payment looks again for its
+        invoice)."""
         return await self._t.request("POST", f"/integrations/operations/{seg(operation_id)}/retry")
+
+
+class IntegrationPayments:
+    def __init__(self, transport: Transport) -> None:
+        self._t = transport
+
+    async def list_unmatched(
+        self,
+        *,
+        environment: Optional[Literal["test", "live"]] = None,
+        limit: Optional[int] = None,
+    ) -> Result[List[IntegrationUnmatchedPayment]]:
+        """Payments that marked no invoice as paid: ``paymentMatch`` ``ambiguous`` (see
+        ``candidates``) or ``unmatched``, newest first."""
+        return await self._t.request(
+            "GET",
+            "/integrations/payments/unmatched",
+            query={"environment": environment, "limit": limit},
+        )

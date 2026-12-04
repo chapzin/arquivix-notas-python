@@ -16,7 +16,12 @@ from .external_invoices import ExternalInvoices
 from .fiscal_portal import FiscalPortal
 from .health import Health
 from .imports import Imports
-from .integrations import IntegrationConnections, IntegrationOperations, Integrations
+from .integrations import (
+    IntegrationConnections,
+    IntegrationOperations,
+    IntegrationPayments,
+    Integrations,
+)
 from .invoice_package import InvoicePackage
 from .invoices import Invoices
 from .plans import Plans
@@ -45,6 +50,7 @@ __all__ = [
     "Imports",
     "IntegrationConnections",
     "IntegrationOperations",
+    "IntegrationPayments",
     "Integrations",
     "InvoicePackage",
     "Invoices",

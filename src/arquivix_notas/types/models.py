@@ -476,6 +476,7 @@ class _CreateConnectionRequired(TypedDict):
 class CreateConnection(_CreateConnectionRequired, total=False):
     activeFrom: str
     environment: Literal["test", "live"]
+    issueOnPayment: bool
 
 
 class _CreateInvoiceRequired(TypedDict):
@@ -1113,6 +1114,12 @@ class IntegrationConnection(TypedDict):
     activeFrom: Optional[str]
     # Paste it into the payment platform.
     webhookUrl: str
+    # true: each paid sale issues an invoice. false: a payment only marks as paid the invoice
+    # already issued.
+    issueOnPayment: bool
+    # The last 4 characters of each secret you gave, by field; null when the secret is shorter
+    # than 12 characters. A secret is never returned whole.
+    credentialHints: Dict[str, Optional[str]]
     createdAt: str
 
 
@@ -1168,6 +1175,13 @@ class IntegrationOperation(TypedDict):
     customer: Optional[IntegrationOperationCustomer]
     paidAt: Optional[str]
     invoiceId: Optional[str]
+    # For a payment that marks an invoice as paid (connection `issueOnPayment` false): `matched`
+    # marked `paidInvoiceId`; `already_paid` that invoice was already paid; `ambiguous` more than
+    # one invoice could be it; `unmatched` none was found; `undone` refunded or disputed after
+    # marking, the invoice is no longer paid. Null for a sale that issues.
+    paymentMatch: Optional[Literal["matched", "already_paid", "ambiguous", "unmatched", "undone"]]
+    # The invoice this payment marked as paid.
+    paidInvoiceId: Optional[str]
     createdAt: str
     updatedAt: str
 
@@ -1191,6 +1205,13 @@ class IntegrationOperationDetail(TypedDict):
     customer: Optional[Dict[str, Any]]
     paidAt: Optional[str]
     invoiceId: Optional[str]
+    # For a payment that marks an invoice as paid (connection `issueOnPayment` false): `matched`
+    # marked `paidInvoiceId`; `already_paid` that invoice was already paid; `ambiguous` more than
+    # one invoice could be it; `unmatched` none was found; `undone` refunded or disputed after
+    # marking, the invoice is no longer paid. Null for a sale that issues.
+    paymentMatch: Optional[Literal["matched", "already_paid", "ambiguous", "unmatched", "undone"]]
+    # The invoice this payment marked as paid.
+    paidInvoiceId: Optional[str]
     createdAt: str
     updatedAt: str
     service: IntegrationOperationDetailService
@@ -1212,6 +1233,14 @@ class _IntegrationOperationRetryRequired(TypedDict):
 class IntegrationOperationRetry(_IntegrationOperationRetryRequired, total=False):
     lastError: str
     operationId: str
+
+
+class IntegrationPaymentCandidate(TypedDict):
+    invoiceId: str
+    nfseNumber: Optional[str]
+    amountCents: int
+    issuedAt: str
+    paidAt: Optional[str]
 
 
 class _IntegrationProviderCredentialFieldsItemRequired(TypedDict):
@@ -1266,6 +1295,11 @@ class IntegrationRuleInput(_IntegrationRuleInputRequired, total=False):
     allowAnonymousCustomer: bool
     cancelOnRefund: bool
     externalProductId: Optional[str]
+
+
+class IntegrationUnmatchedPayment(IntegrationOperation):
+    # The invoices the payment could be for; empty when none was found.
+    candidates: List[IntegrationPaymentCandidate]
 
 
 class InutilizeNfe(TypedDict):
@@ -1605,6 +1639,10 @@ class InvoiceSummary(TypedDict):
     externalId: Optional[str]
     issuedAt: Optional[str]
     createdAt: str
+
+
+class MatchPayment(TypedDict):
+    invoiceId: str
 
 
 class MunicipalityAgreement(TypedDict):
@@ -3049,6 +3087,10 @@ class UpdateCompanyNfeSettings(TypedDict, total=False):
     # the SEFAZ has for the CNPJ (when there is exactly one enabled; else 422
     # `ERROR_STATE_REGISTRATION_REQUIRED`).
     stateRegistration: str
+
+
+class UpdateConnection(TypedDict):
+    issueOnPayment: bool
 
 
 class UpdateCredentials(TypedDict):
