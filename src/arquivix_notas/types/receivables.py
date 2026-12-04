@@ -6,11 +6,19 @@ reconciliation, the issuer marks the note paid by hand.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from . import models
 
 PixKey = models.PixKey
 PixKeySetParams = models.SetPixKey
 InvoicePix = models.InvoicePix
+InvoicePixUnavailable = models.InvoicePixUnavailable
+"""Why a note goes without a Pix (the amount the customer pays is in doubt)."""
+PaymentTermsParams = models.SetPaymentTerms
+"""Body of ``PUT /invoices/{id}/payment-terms``: both keys required, ``None`` clears or follows the company."""
+InvoicePaymentFilter = Literal["receivable", "viewed", "paid"]
+"""``payment`` filter of the invoice list (NFS-e only)."""
 EmailPreferences = models.EmailPreferences
 EmailPreferencesUpdateParams = models.UpdateEmailPreferences
 ExplainedError = models.ExplainedError
@@ -33,11 +41,14 @@ __all__ = [
     "EmailPreferencesUpdateParams",
     "ExplainedError",
     "ExternalInvoice",
+    "InvoicePaymentFilter",
     "InvoicePix",
+    "InvoicePixUnavailable",
     "NotificationPreferences",
     "NotificationPreferencesUpdateParams",
     "PaymentReminder",
     "PaymentReminderSetParams",
+    "PaymentTermsParams",
     "Pendency",
     "PixKey",
     "PixKeySetParams",

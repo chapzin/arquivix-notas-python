@@ -36,7 +36,7 @@ from ..types.nfe import (
     NfeType,
     NfeValidation,
 )
-from ..types.receivables import InvoicePix
+from ..types.receivables import InvoicePaymentFilter, InvoicePix, PaymentTermsParams
 
 
 class Invoices:
@@ -94,6 +94,7 @@ class Invoices:
         cursor: Optional[str] = None,
         type: Optional[Literal["nfse", "nfe", "nfce", "all"]] = None,
         origin: Optional[Literal["dashboard", "api", "integration", "schedule", "import"]] = None,
+        payment: Optional[InvoicePaymentFilter] = None,
     ) -> Result[Dict[str, Any]]:
         return await self._t.list_page(
             "/invoices",
@@ -108,6 +109,7 @@ class Invoices:
                 cursor=cursor,
                 type=type,
                 origin=origin,
+                payment=payment,
             ),
         )
 
@@ -124,6 +126,7 @@ class Invoices:
         cursor: Optional[str] = None,
         type: Optional[Literal["nfse", "nfe", "nfce", "all"]] = None,
         origin: Optional[Literal["dashboard", "api", "integration", "schedule", "import"]] = None,
+        payment: Optional[InvoicePaymentFilter] = None,
     ) -> AsyncIterator[Invoice]:
         """Yield every invoice across pages.
 
@@ -142,6 +145,7 @@ class Invoices:
                 cursor=cursor,
                 type=type,
                 origin=origin,
+                payment=payment,
             ),
         )
 
@@ -262,8 +266,22 @@ class Invoices:
         )
 
     async def pix(self, invoice_id: str) -> Result[InvoicePix]:
-        """Static Pix of the net amount of an authorized note (key of the company, no reconciliation)."""
+        """Static Pix of an authorized note (key of the company, no reconciliation).
+
+        ``unavailable`` says why the note goes without a Pix when the amount is in doubt.
+        """
         return await self._t.request("GET", f"/invoices/{seg(invoice_id)}/pix")
+
+    async def set_payment_terms(
+        self, invoice_id: str, params: PaymentTermsParams
+    ) -> Result[Invoice]:
+        """Due date and payment reminder of one NFS-e; ``None`` clears the date or follows the company.
+
+        Errors: 409 ``ERROR_INVOICE_NOT_PAYABLE``, 422 ``ERROR_PAYMENT_DUE_DATE_INVALID``.
+        """
+        return await self._t.request(
+            "PUT", f"/invoices/{seg(invoice_id)}/payment-terms", json=params
+        )
 
     async def mark_paid(self, invoice_id: str) -> Result[Invoice]:
         """Marks the note paid by hand (``paidAt``); nothing is reconciled automatically."""
@@ -357,10 +375,12 @@ class Invoices:
         cursor: Optional[str] = None,
         type: Optional[Literal["nfse", "nfe", "nfce", "all"]] = None,
         origin: Optional[Literal["dashboard", "api", "integration", "schedule", "import"]] = None,
+        payment: Optional[InvoicePaymentFilter] = None,
     ) -> Dict[str, Any]:
         return {
             "type": type,
             "origin": origin,
+            "payment": payment,
             "companyId": companyId,
             "status": status,
             "from": from_,

@@ -54,7 +54,14 @@ async def test_invoice_pix_and_manual_payment(arquivix: Arquivix) -> None:
     respx.get(f"{BASE_URL}/v1/invoices/{ID}/pix").mock(
         return_value=httpx.Response(
             200,
-            json={"data": {"invoiceId": ID, "copiaECola": "000201...6304ABCD", "amount": 950.5}},
+            json={
+                "data": {
+                    "invoiceId": ID,
+                    "copiaECola": "000201...6304ABCD",
+                    "amount": 950.5,
+                    "unavailable": None,
+                }
+            },
         )
     )
     paid = respx.post(f"{BASE_URL}/v1/invoices/{ID}/paid").mock(
@@ -87,3 +94,72 @@ async def test_email_preferences_update(arquivix: Arquivix) -> None:
 
 def test_viewed_event_is_listed() -> None:
     assert "nfse.invoice.viewed" in WEBHOOK_EVENTS
+
+
+@respx.mock
+async def test_invoice_pix_unavailable_says_why(arquivix: Arquivix) -> None:
+    respx.get(f"{BASE_URL}/v1/invoices/{ID}/pix").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "invoiceId": ID,
+                    "copiaECola": None,
+                    "amount": None,
+                    "unavailable": {
+                        "code": "ISS_WITHHELD_WITHOUT_AMOUNT",
+                        "message": "ISS retido sem o valor retido.",
+                    },
+                }
+            },
+        )
+    )
+    data, error = await arquivix.invoices.pix(ID)
+    assert error is None
+    assert data["copiaECola"] is None
+    assert data["unavailable"] is not None
+    assert data["unavailable"]["code"] == "ISS_WITHHELD_WITHOUT_AMOUNT"
+
+
+@respx.mock
+async def test_set_payment_terms_sends_both_keys(arquivix: Arquivix) -> None:
+    route = respx.put(f"{BASE_URL}/v1/invoices/{ID}/payment-terms").mock(
+        return_value=httpx.Response(
+            200,
+            json={"data": {"id": ID, "paymentDueDate": "2026-12-20", "paymentReminder": True}},
+        )
+    )
+    data, error = await arquivix.invoices.set_payment_terms(
+        ID, {"dueDate": "2026-12-20", "reminder": True}
+    )
+    assert error is None
+    assert data["paymentDueDate"] == "2026-12-20"
+    assert json.loads(route.calls[0].request.content) == {"dueDate": "2026-12-20", "reminder": True}
+    await arquivix.invoices.set_payment_terms(ID, {"dueDate": None, "reminder": None})
+    assert json.loads(route.calls[1].request.content) == {"dueDate": None, "reminder": None}
+
+
+@respx.mock
+async def test_set_payment_terms_invalid_date(arquivix: Arquivix) -> None:
+    respx.put(f"{BASE_URL}/v1/invoices/{ID}/payment-terms").mock(
+        return_value=httpx.Response(
+            422,
+            json={"code": "ERROR_PAYMENT_DUE_DATE_INVALID", "message": "Vencimento inválido."},
+        )
+    )
+    data, error = await arquivix.invoices.set_payment_terms(
+        ID, {"dueDate": "2020-01-01", "reminder": None}
+    )
+    assert data is None
+    assert error is not None
+    assert error.code == "ERROR_PAYMENT_DUE_DATE_INVALID"
+
+
+@respx.mock
+async def test_list_filters_by_payment(arquivix: Arquivix) -> None:
+    route = respx.get(f"{BASE_URL}/v1/invoices").mock(
+        return_value=httpx.Response(200, json={"data": [], "pagination": {"nextCursor": None}})
+    )
+    _, error = await arquivix.invoices.list(payment="receivable")
+    assert error is None
+    assert route.calls[0].request.url.params["payment"] == "receivable"

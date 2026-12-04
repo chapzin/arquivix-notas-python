@@ -296,6 +296,10 @@ CASES: Dict[str, Tuple[Call, Dict[str, str]]] = {
     "invoices_getPix": (lambda c: c.invoices.pix("i_1"), {"id": "i_1"}),
     "invoices_markPaid": (lambda c: c.invoices.mark_paid("i_1"), {"id": "i_1"}),
     "invoices_unmarkPaid": (lambda c: c.invoices.unmark_paid("i_1"), {"id": "i_1"}),
+    "invoices_setPaymentTerms": (
+        lambda c: c.invoices.set_payment_terms("i_1", {"dueDate": "2026-12-20", "reminder": None}),
+        {"id": "i_1"},
+    ),
     "companies_getPaymentReminder": (
         lambda c: c.companies.get_payment_reminder("c_1"),
         {"id": "c_1"},
@@ -421,8 +425,8 @@ OPERATIONS = _operations()
 
 
 def test_contract_is_the_expected_version() -> None:
-    assert SPEC["info"]["version"] == "0.6.0"
-    assert len(OPERATIONS) == 146
+    assert SPEC["info"]["version"] == "0.7.0"
+    assert len(OPERATIONS) == 147
 
 
 def test_every_operation_has_a_case_and_no_case_is_stale() -> None:
