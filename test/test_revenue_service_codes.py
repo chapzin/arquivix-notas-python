@@ -27,6 +27,7 @@ SUMMARY = {
     "excesso": None,
     "excesso_efeito": None,
     "aviso_ano_anterior": None,
+    "proximo_das": {"vencimento": "2026-12-21", "competencia": "2026-11", "adiado_por": "domingo"},
     "top_clientes": [{"nome": "Cliente A", "total": 32400}],
     "top_servicos": [{"codigo": "010101", "descricao": "Análise de sistemas", "total": 64800}],
 }
@@ -101,6 +102,29 @@ async def test_revenue_summary_outside_the_mei_has_no_excess(arquivix: Arquivix)
     assert data["excesso"] is None
     assert data["excesso_efeito"] is None
     assert data["aviso_ano_anterior"] is None
+
+
+@respx.mock
+async def test_revenue_summary_next_das_of_a_mei(arquivix: Arquivix) -> None:
+    respx.get(f"{BASE_URL}/v1/companies/{COMPANY}/revenue-summary").mock(
+        return_value=httpx.Response(200, json={"data": SUMMARY})
+    )
+    data, _ = await arquivix.companies.revenue_summary(COMPANY)
+    assert data["proximo_das"] == {
+        "vencimento": "2026-12-21",
+        "competencia": "2026-11",
+        "adiado_por": "domingo",
+    }
+
+
+@respx.mock
+async def test_revenue_summary_next_das_is_null_outside_the_mei(arquivix: Arquivix) -> None:
+    body = {**SUMMARY, "regime": "Lucro Presumido", "proximo_das": None}
+    respx.get(f"{BASE_URL}/v1/companies/{COMPANY}/revenue-summary").mock(
+        return_value=httpx.Response(200, json={"data": body})
+    )
+    data, _ = await arquivix.companies.revenue_summary(COMPANY)
+    assert data["proximo_das"] is None
 
 
 @respx.mock

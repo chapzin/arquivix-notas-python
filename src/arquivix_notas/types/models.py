@@ -2609,6 +2609,18 @@ class RevenueSummaryFaturado_por_origem(TypedDict):
     externa: float
 
 
+class RevenueSummaryProximo_das(TypedDict):
+    """MEI only: the next DAS-MEI. Null when the company is not MEI."""
+
+    # Due date of the next DAS-MEI seen from today (Brasília), YYYY-MM-DD: day 20, or the next
+    # business day when the 20th falls on a Saturday, Sunday or national holiday.
+    vencimento: str
+    # The month this DAS pays, YYYY-MM.
+    competencia: str
+    # Why the due date left the 20th; null when it did not.
+    adiado_por: Optional[Literal["s\u00e1bado", "domingo", "feriado nacional"]]
+
+
 class RevenueSummaryTop_clientesItem(TypedDict):
     nome: str
     total: float
@@ -2668,6 +2680,8 @@ class RevenueSummary(TypedDict):
     # this year (art. 18-A, §7º, III or IV), in Portuguese. Quiet for an excess up to 20% when the
     # limit rose between the two years (open question, see docs/fiscal/mei-limite-transicao.md).
     aviso_ano_anterior: Optional[str]
+    # MEI only: the next DAS-MEI. Null when the company is not MEI.
+    proximo_das: Optional[RevenueSummaryProximo_das]
     top_clientes: List[RevenueSummaryTop_clientesItem]
     top_servicos: List[RevenueSummaryTop_servicosItem]
 
