@@ -1,3 +1,3 @@
 """Single source of the SDK version (kept equal to pyproject.toml by test/test_version.py)."""
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"

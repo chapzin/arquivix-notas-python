@@ -371,17 +371,26 @@ if pdf is not None:
 
 ## Verify webhook signatures
 
+Every delivery carries `X-Arquivix-Timestamp` (Unix seconds of that attempt) and `X-Arquivix-Signature-V1: v1=<hex>`, the HMAC-SHA256 of `<timestamp>.<raw body>` with the webhook secret. `ArquivixWebhooks.verify_signature_v1` checks the HMAC in constant time and rejects a timestamp more than 5 minutes away from your clock (`tolerance=`, default 300 seconds), so a captured request cannot be replayed.
+
 ```python
 from arquivix_notas import ArquivixWebhooks
 
 
 async def webhook_handler(request) -> None:
     # Use the raw body: re-serialized JSON will never match the HMAC.
-    signature = request.headers.get("X-Arquivix-Signature")
-    if not ArquivixWebhooks.verify_signature(await request.body(), signature, secret):
+    valid = ArquivixWebhooks.verify_signature_v1(
+        await request.body(),
+        request.headers.get("X-Arquivix-Timestamp"),
+        request.headers.get("X-Arquivix-Signature-V1"),
+        secret,
+    )
+    if not valid:
         return  # reject with 400
     # Deduplicate by the event id: the same event can be delivered more than once.
 ```
+
+`ArquivixWebhooks.verify_signature` (header `X-Arquivix-Signature: sha256=<hex>`, HMAC of the body only) is deprecated: it has no timestamp, and the API sends that header only until 2027-06-30. Move to `ArquivixWebhooks.verify_signature_v1`.
 
 Webhook events you can subscribe to are exported as `arquivix_notas.WEBHOOK_EVENTS`. The `webhook.test` event is only sent by `arquivix.webhooks.test()`.
 

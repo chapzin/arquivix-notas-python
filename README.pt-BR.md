@@ -139,6 +139,29 @@ aparelho, error = await arquivix.devices.register({"token": token_fcm, "platform
 await arquivix.notification_preferences.update({"push": {"invoiceViewed": False}})
 ```
 
+## Verificar a assinatura do webhook
+
+Cada entrega traz `X-Arquivix-Timestamp` (segundos Unix daquela tentativa) e `X-Arquivix-Signature-V1: v1=<hex>`, o HMAC-SHA256 de `<timestamp>.<corpo bruto>` com o secret do webhook. `ArquivixWebhooks.verify_signature_v1` confere o HMAC em tempo constante e recusa um timestamp a mais de 5 minutos do seu relógio (`tolerance=`, padrão 300 segundos): assim uma requisição capturada não pode ser repetida.
+
+```python
+from arquivix_notas import ArquivixWebhooks
+
+
+async def receber_webhook(request) -> None:
+    # Use o corpo bruto: JSON serializado de novo não bate com o HMAC.
+    valida = ArquivixWebhooks.verify_signature_v1(
+        await request.body(),
+        request.headers.get("X-Arquivix-Timestamp"),
+        request.headers.get("X-Arquivix-Signature-V1"),
+        secret,
+    )
+    if not valida:
+        return  # responda 400
+    # Descarte repetidos pelo id do evento: o mesmo evento pode chegar mais de uma vez.
+```
+
+`ArquivixWebhooks.verify_signature` (cabeçalho `X-Arquivix-Signature: sha256=<hex>`, HMAC só do corpo) está obsoleto: não tem timestamp, e a API só manda esse cabeçalho até 30/06/2027. Passe para o `ArquivixWebhooks.verify_signature_v1`.
+
 ## Usar com assistentes de IA (MCP)
 
 A mesma API está disponível para assistentes de IA pelo servidor MCP do Arquivix Notas, `https://api-notas.arquivix.com/mcp`. Dê sempre o nome `arquivix` ao servidor. Escolha como o seu assistente conecta:
